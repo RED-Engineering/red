@@ -12,7 +12,7 @@ export default async function ProductsPage() {
   const products = await getProducts();
 
   return (
-    <div className="relative min-h-[80vh] overflow-x-hidden">
+    <div className="page-sheet relative min-h-[80vh] overflow-x-hidden">
       <div className="shell relative pt-32 pb-28">
         <ShopCatalog products={products} />
       </div>

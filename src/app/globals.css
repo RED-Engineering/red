@@ -45,6 +45,7 @@ html {
   background: var(--obsidian);
   color: var(--ivory);
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
 }
 
 body {
@@ -105,6 +106,7 @@ a {
 
 .glass-media {
   border: 1px solid rgba(241, 238, 230, 0.12);
+  border-radius: 28px;
   background: rgba(241, 238, 230, 0.05);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
@@ -206,6 +208,16 @@ h3,
   text-transform: uppercase;
 }
 
+.line-clip {
+  display: inline-block;
+  overflow: hidden;
+  margin-right: 0.18em;
+  margin-bottom: -0.08em;
+  padding-bottom: 0.12em;
+  line-height: 0.92;
+  vertical-align: bottom;
+}
+
 .section-title {
   font-family: var(--font-barlow-condensed), Impact, sans-serif;
   font-size: clamp(2.75rem, 5vw, 6rem);
@@ -283,7 +295,7 @@ h3,
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-tech);
+  border-radius: 28px;
   background: var(--graphite);
   box-shadow: var(--shadow-soft);
 }
@@ -359,8 +371,8 @@ h3,
 
 .sheet {
   border: 1px solid var(--line);
-  border-radius: 2px;
-  background: transparent;
+  border-radius: 28px;
+  background: rgba(13, 13, 12, 0.72);
 }
 
 .link-line {
@@ -454,6 +466,440 @@ h3,
   }
 }
 
+.contour-field {
+  --contour: rgba(255, 49, 49, 0.62);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  color: var(--contour);
+  pointer-events: none;
+}
+
+.contour-field[data-tone="red"] {
+  --contour: rgba(250, 248, 242, 0.62);
+}
+
+.contour-field[data-tone="ivory"] {
+  --contour: rgba(255, 49, 49, 0.72);
+}
+
+.contour-field::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+  mix-blend-mode: overlay;
+  animation: grain-shift 0.85s steps(2) infinite;
+}
+
+.contour-waves-wrap {
+  position: absolute;
+  inset: -14% -6%;
+}
+
+.contour-waves {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1.15;
+  opacity: 0.55;
+  animation: contour-wave 22s linear infinite;
+}
+
+.contour-globe {
+  position: absolute;
+  width: min(92vw, 920px);
+  aspect-ratio: 1;
+  color: var(--contour);
+}
+
+.contour-globe-a {
+  top: -16vh;
+  right: -16vw;
+}
+
+.contour-globe-b {
+  bottom: -28vh;
+  left: -30vw;
+  width: min(78vw, 760px);
+  opacity: 0.7;
+}
+
+.contour-shock {
+  position: absolute;
+  top: 8%;
+  right: -6vw;
+  width: min(92vw, 920px);
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1.5;
+  transform-origin: center;
+  animation: contour-shock 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card-globe {
+  pointer-events: none;
+  position: absolute;
+  top: 46%;
+  right: -6%;
+  z-index: 0;
+  width: min(86%, 860px);
+  aspect-ratio: 1;
+  color: rgba(255, 49, 49, 0.55);
+  transform: translateY(-50%);
+}
+
+.card-globe.is-left {
+  right: auto;
+  left: -20%;
+}
+
+.story-chapter.tone-red .card-globe {
+  color: rgba(13, 13, 12, 0.4);
+}
+
+.spin,
+.spin-slow {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
+
+.spin {
+  animation: contour-spin 86s linear infinite;
+}
+
+.spin-slow {
+  animation-duration: 124s;
+  animation-direction: reverse;
+}
+
+.spin-reverse {
+  transform-origin: 400px 400px;
+  animation: contour-spin 52s linear infinite reverse;
+}
+
+.story-chapter {
+  position: relative;
+  z-index: 1;
+  margin: 0.7rem;
+  min-height: calc(100svh - 1.4rem);
+  scroll-snap-align: start;
+  scroll-margin-top: 0.7rem;
+  padding-bottom: 7.5rem;
+  border: 1px solid rgba(241, 238, 230, 0.12);
+  border-radius: 32px;
+  background: rgba(13, 13, 12, 0.78);
+}
+
+.story-chapter.surface-graphite {
+  background: rgba(23, 23, 21, 0.92);
+}
+
+.story-chapter.surface-light {
+  border-color: rgba(13, 13, 12, 0.08);
+  background: var(--ivory);
+}
+
+.story-chapter.tone-red {
+  border-color: rgba(13, 13, 12, 0.16);
+  background: rgba(255, 49, 49, 0.94);
+  color: #faf8f2;
+  box-shadow:
+    0 30px 80px rgba(90, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.story-chapter.tone-red .text-red,
+.story-chapter.tone-red .bg-red {
+  background-color: #0d0d0c;
+  color: #faf8f2;
+}
+
+.story-chapter.tone-red .text-red {
+  background-color: transparent;
+}
+
+.story-chapter.tone-red .bg-red:hover {
+  background-color: #171715;
+  color: #faf8f2;
+}
+
+.story-chapter.tone-red .text-mist,
+.story-chapter.tone-red .text-paper {
+  color: rgba(250, 248, 242, 0.88);
+}
+
+.story-chapter.tone-red .text-mute {
+  color: rgba(13, 13, 12, 0.55);
+}
+
+.story-chapter.tone-red .tech {
+  color: rgba(13, 13, 12, 0.72);
+}
+
+.story-chapter.tone-red .border-paper\/10,
+.story-chapter.tone-red .border-paper\/15 {
+  border-color: rgba(13, 13, 12, 0.16);
+}
+
+.story-chapter.tone-red .glass-media {
+  border-color: rgba(13, 13, 12, 0.16);
+  background: rgba(13, 13, 12, 0.12);
+  color: #faf8f2;
+}
+
+.page-sheet {
+  position: relative;
+  z-index: 1;
+  margin: 0.7rem;
+  min-height: calc(100svh - 1.4rem);
+  border: 1px solid rgba(241, 238, 230, 0.12);
+  border-radius: 32px;
+  background: rgba(13, 13, 12, 0.82);
+  animation: page-arrive 0.8s var(--ease-physical) both;
+}
+
+.story-cover {
+  position: fixed;
+  inset: 0.7rem;
+  z-index: 60;
+  border-radius: 32px;
+  background: #0d0d0c;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.story-cover.tone-red {
+  background: #ff3131;
+}
+
+.story-cover.tone-ivory {
+  background: #f1eee6;
+}
+
+.story-rail {
+  position: fixed;
+  top: 4.7rem;
+  right: 0.85rem;
+  left: 0.85rem;
+  z-index: 20;
+  max-width: 52rem;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.story-rail-bars,
+.story-rail-move {
+  pointer-events: auto;
+}
+
+.story-rail-bars {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.35rem;
+  margin-inline: 0;
+}
+
+.story-rail-bars button {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 1px rgba(13, 13, 12, 0.35);
+  padding: 0;
+}
+
+.story-rail-bars button.is-done {
+  background: rgba(255, 49, 49, 0.55);
+}
+
+.story-rail-bars button.is-on {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.story-rail-bars button.is-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform-origin: left center;
+  animation: story-fill 0.85s var(--ease-physical) both;
+}
+
+.story-rail[data-tone="red"] .story-rail-bars button.is-on::after,
+.story-rail[data-tone="red"] .story-rail-bars button.is-done {
+  background: #0d0d0c;
+}
+
+.story-rail[data-tone="ivory"] .story-rail-bars button {
+  background: rgba(13, 13, 12, 0.18);
+  box-shadow: none;
+}
+
+.story-rail-move {
+  position: fixed;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 20;
+  display: flex;
+  flex: none;
+  gap: 0.45rem;
+  margin-inline: 0;
+}
+
+.story-rail-move button {
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  padding: 0 1rem;
+  color: var(--warm-white);
+  font-family: var(--font-barlow-condensed), Impact, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.story-rail-move button:disabled {
+  background: rgba(241, 238, 230, 0.12);
+  color: var(--muted-stone);
+}
+
+.story-rail-move[data-tone="red"] button:not(:disabled) {
+  background: #0d0d0c;
+  color: #faf8f2;
+}
+
+.story-rail-move button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.trading-card:not(.is-deck) {
+  transition: transform 500ms var(--ease-physical);
+}
+
+.trading-card:not(.is-deck):hover {
+  transform: rotate(-1.6deg) translateY(-10px);
+}
+
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 720ms var(--ease-physical);
+}
+
+.flip-scene:hover .flip-inner:not(.is-flipped) {
+  transform: rotateY(-8deg);
+}
+
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 28px;
+}
+
+.flip-front {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flip-inner.is-flipped .flip-front {
+  pointer-events: none;
+}
+
+.flip-back {
+  display: flex;
+  min-height: 100%;
+  transform: rotateY(180deg);
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #ff3131;
+  padding: 1.4rem;
+  color: #0d0d0c;
+  pointer-events: none;
+}
+
+.flip-inner.is-flipped .flip-back {
+  pointer-events: auto;
+}
+
+@keyframes contour-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes contour-wave {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6%);
+  }
+}
+
+@keyframes contour-shock {
+  from {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes grain-shift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-2%, -3%, 0);
+  }
+}
+
 @keyframes draw-line {
   from {
     transform: scaleX(0);
@@ -480,10 +926,28 @@ model-viewer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    scroll-snap-type: none;
   }
 
   .media-lift,
-  .link-line::after {
+  .link-line::after,
+  .trading-card:not(.is-deck),
+  .flip-inner {
     transition: none;
+  }
+
+  .flip-scene:hover .flip-inner:not(.is-flipped) {
+    transform: none;
+  }
+
+  .spin,
+  .spin-slow,
+  .spin-reverse,
+  .contour-waves,
+  .contour-shock,
+  .contour-field::after,
+  .page-sheet,
+  .story-rail-bars button.is-on::after {
+    animation: none;
   }
 }

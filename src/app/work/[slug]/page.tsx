@@ -38,7 +38,7 @@ export default async function ProjectPage({ params }: Props) {
       : [];
 
   return (
-    <article>
+    <article className="page-sheet">
       <header className="shell grid gap-12 pt-32 pb-12 md:pt-40 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className="flex items-center gap-3">

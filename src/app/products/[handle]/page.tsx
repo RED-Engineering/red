@@ -33,7 +33,7 @@ export default async function ProductPage({ params }: Props) {
   ).slice(0, 2);
 
   return (
-    <>
+    <div className="page-sheet">
       <div className="shell pt-28 pb-12 md:pt-36 md:pb-16">
         <ProductInfo product={product} />
       </div>
@@ -95,6 +95,6 @@ export default async function ProductPage({ params }: Props) {
           {t.shop.back}
         </Link>
       </div>
-    </>
+    </div>
   );
 }

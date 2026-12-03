@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { DrawingSheet } from "@/components/DrawingSheet";
 import { useI18n } from "@/components/I18nProvider";
@@ -9,6 +10,7 @@ const drawings: DrawingId[] = ["mount", "control", "hinge", "fixture", "mount", 
 
 export function CapabilitySystem() {
   const { locale, t } = useI18n();
+  const reduce = useReducedMotion() === true;
   const [active, setActive] = useState(0);
   const capabilities = t.bring.map((item, index) => ({ ...item, drawing: drawings[index] }));
   const selected = capabilities[active];
@@ -50,19 +52,26 @@ export function CapabilitySystem() {
       </div>
 
       <div className="lg:col-span-5 lg:col-start-8">
-        <DrawingSheet
-          drawing={selected.drawing}
-          code={`CAP-${selected.n}`}
-          revision={t.work.current}
-          fig={`${locale === "ro" ? "SISTEM" : "SYSTEM"} / ${selected.n}`}
-          caption={selected.caption}
-          tall
-        />
-        <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{selected.description}</p>
-        <p className="mt-4 max-w-lg text-[15px] leading-7 text-paper">
-          <span className="text-red">{t.receive}</span>
-          {selected.receive}
-        </p>
+        <motion.div
+          key={selected.n}
+          initial={reduce ? false : { opacity: 0, y: 22, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 280, damping: 24 }}
+        >
+          <DrawingSheet
+            drawing={selected.drawing}
+            code={`CAP-${selected.n}`}
+            revision={t.work.current}
+            fig={`${locale === "ro" ? "SISTEM" : "SYSTEM"} / ${selected.n}`}
+            caption={selected.caption}
+            tall
+          />
+          <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{selected.description}</p>
+          <p className="mt-4 max-w-lg text-[15px] leading-7 text-paper">
+            <span className="text-red">{t.receive}</span>
+            {selected.receive}
+          </p>
+        </motion.div>
       </div>
     </div>
   );

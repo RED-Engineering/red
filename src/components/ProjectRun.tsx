@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useI18n } from "@/components/I18nProvider";
+import { LineReveal } from "@/components/StoryType";
 
 const ease = [0.45, 0.05, 0.2, 1] as const;
 
@@ -52,14 +53,16 @@ export function ProjectRun() {
   };
 
   return (
-    <section id="process" className="surface-dark scroll-mt-24 border-t border-paper/10 py-20 md:py-28">
+    <section id="process" className="story-chapter surface-dark scroll-mt-24 py-20 md:py-28">
       <div className="shell lg:grid lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <p className="tech mb-4 text-red">{t.home.runIndex}</p>
-            <h2 className="run-round max-w-[12ch] text-[2.8rem] leading-[1.02] md:text-6xl">
-              {t.home.runTitle}
-            </h2>
+            <LineReveal
+              as="h2"
+              text={t.home.runTitle}
+              className="run-round max-w-[12ch] text-[2.8rem] leading-[1.02] md:text-6xl"
+            />
             <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">{t.home.runLede}</p>
             <div className="mt-7 flex max-w-xs gap-1.5" aria-hidden>
               {steps.map((step, index) => (

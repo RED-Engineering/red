@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const { t } = await getDict();
   return (
+    <div className="page-sheet">
     <div className="shell pt-28 pb-16 md:pt-36 md:pb-24">
       <div className="grid gap-12 lg:grid-cols-12">
         <header className="lg:col-span-5">
@@ -28,6 +29,7 @@ export default async function ContactPage() {
           <ContactForm />
         </div>
       </div>
+    </div>
     </div>
   );
 }

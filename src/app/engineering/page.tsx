@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EngineeringPage() {
   const { t } = await getDict();
   return (
-    <>
+    <div className="page-sheet">
       <header className="shell pt-32 md:pt-40">
         <h1 className="section-title max-w-[16ch]">{t.servicesPage.h1}</h1>
         <p className="mt-6 max-w-xl text-lg leading-8 text-mist">{t.servicesPage.lede}</p>
@@ -35,6 +35,6 @@ export default async function EngineeringPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

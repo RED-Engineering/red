@@ -1,8 +1,8 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
 
 export function WitnessWipe() {
   const pathname = usePathname();
@@ -17,16 +17,19 @@ export function WitnessWipe() {
     }
     if (reduce) return;
     setOn(true);
-    const timer = window.setTimeout(() => setOn(false), 520);
+    const timer = window.setTimeout(() => setOn(false), 780);
     return () => window.clearTimeout(timer);
   }, [pathname, reduce]);
 
   if (!on) return null;
 
   return (
-    <div
+    <motion.div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-red motion-safe:animate-[witness_480ms_cubic-bezier(0.22,1,0.36,1)_both]"
+      className="story-cover tone-red"
+      initial={{ x: "108%", scale: 0.96 }}
+      animate={{ x: ["108%", "0%", "-108%"], scale: [0.96, 1, 0.98] }}
+      transition={{ duration: 0.74, times: [0, 0.45, 1], ease: [0.76, 0, 0.24, 1] }}
     />
   );
 }

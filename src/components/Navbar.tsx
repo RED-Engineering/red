@@ -100,7 +100,7 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-8">
-            <div className="mr-1 flex items-center gap-1 font-mono text-[11px] tracking-[0.14em]" aria-label={locale === "ro" ? "Limbă" : "Language"}>
+            <div className="mr-1 flex items-center gap-0.5 rounded-full border border-paper/15 px-1 font-mono text-[11px] tracking-[0.14em]" aria-label={locale === "ro" ? "Limbă" : "Language"}>
               {(["ro", "en"] as const).map((code) => (
                 <button
                   key={code}
@@ -119,7 +119,7 @@ export function Navbar() {
             {onContact ? null : (
               <Link
                 href="/contact"
-                className="inline-flex h-11 items-center rounded-[2px] bg-red px-3 font-display text-xs font-bold tracking-[0.07em] text-warm-white transition-colors duration-200 hover:bg-[#ff4141] sm:px-4 sm:text-sm"
+                className="inline-flex h-11 items-center rounded-full bg-red px-3 font-display text-xs font-bold tracking-[0.07em] text-warm-white transition-colors duration-200 hover:bg-[#ff4141] sm:px-4 sm:text-sm"
               >
                 <span className="sm:hidden">{t.nav.startShort}</span>
                 <span className="hidden sm:inline">{t.nav.start}</span>
@@ -188,7 +188,7 @@ export function Navbar() {
             </Link>
             <Link
               href="/contact"
-              className="mt-8 inline-flex h-14 items-center justify-between rounded-[2px] bg-red px-5 font-display text-sm font-bold tracking-[0.08em] text-warm-white"
+              className="mt-8 inline-flex h-14 items-center justify-between rounded-full bg-red px-5 font-display text-sm font-bold tracking-[0.08em] text-warm-white"
             >
               {t.nav.start}
               <span aria-hidden>→</span>

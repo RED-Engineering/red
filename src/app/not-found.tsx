@@ -5,6 +5,7 @@ import { getDict } from "@/i18n/server";
 export default async function NotFound() {
   const { t } = await getDict();
   return (
+    <div className="page-sheet">
     <div className="shell flex min-h-[70vh] items-center py-32">
       <div className="glass-media relative max-w-3xl overflow-hidden rounded-[8px] p-8 md:p-12">
         <div className="pointer-events-none absolute -right-6 -bottom-10 opacity-[0.14]">
@@ -20,6 +21,7 @@ export default async function NotFound() {
           </RedButton>
         </div>
       </div>
+    </div>
     </div>
   );
 }

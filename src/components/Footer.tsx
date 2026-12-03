@@ -20,7 +20,7 @@ export async function Footer() {
     { href: "/legal/returns", label: t.footer.returns },
   ];
   return (
-    <footer className="mt-auto border-t border-paper/10 bg-panel">
+    <footer className="relative z-10 mt-auto border-t border-paper/10 bg-ink/90">
       <div className="shell grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-6">
           <div className="flex items-center gap-5">

@@ -20,7 +20,7 @@ export default async function AboutPage() {
   ];
 
   return (
-    <>
+    <div className="page-sheet">
       <header className="shell pt-32 md:pt-40">
         <h1 className="section-title max-w-[16ch]">{t.about.h1}</h1>
         <p className="mt-6 max-w-xl text-lg leading-8 text-mist">{t.about.lede}</p>
@@ -70,6 +70,6 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

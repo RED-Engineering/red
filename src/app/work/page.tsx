@@ -23,7 +23,7 @@ export default async function WorkPage() {
   }));
 
   return (
-    <div className="relative min-h-[80vh] overflow-x-hidden">
+    <div className="page-sheet relative min-h-[80vh] overflow-x-hidden">
       <div className="shell relative pt-32 pb-28">
         <p className="tech text-red">{t.work.kicker}</p>
         <h1 className="section-title mt-4 max-w-[16ch]">{t.work.h1}</h1>

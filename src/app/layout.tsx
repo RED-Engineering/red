@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, IBM_Plex_Mono, Oswald } from "next/font/google";
+import { ContourField } from "@/components/ContourField";
 import { Footer } from "@/components/Footer";
 import { I18nProvider } from "@/components/I18nProvider";
 import { Navbar } from "@/components/Navbar";
+import { StoryMotionProvider } from "@/components/StoryMotion";
 import { WitnessWipe } from "@/components/WitnessWipe";
 import { getDict } from "@/i18n/server";
 import { site } from "@/lib/site";
@@ -63,18 +65,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body suppressHydrationWarning className="flex min-h-full flex-col bg-ink text-paper">
         <I18nProvider locale={locale} messages={t}>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-red focus:px-3 focus:py-2 focus:text-ink"
-          >
-            {t.skip}
-          </a>
-          <WitnessWipe />
-          <Navbar />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <StoryMotionProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-red focus:px-3 focus:py-2 focus:text-ink"
+            >
+              {t.skip}
+            </a>
+            <ContourField />
+            <WitnessWipe />
+            <Navbar />
+            <main id="main" className="relative z-10 flex-1">
+              {children}
+            </main>
+            <Footer />
+          </StoryMotionProvider>
         </I18nProvider>
       </body>
     </html>
