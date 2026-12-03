@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { getDict } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Returns" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDict();
+  return { title: t.legal.returnsTitle };
+}
 
-export default function ReturnsPage() {
-  return (
-    <LegalPage
-      title="Returns"
-      body="Digital files are not returnable once delivered. Manufactured objects can be discussed if they arrived damaged or not as described. Custom work is not returnable unless RED failed the agreed specification."
-    />
-  );
+export default async function ReturnsPage() {
+  const { t } = await getDict();
+  return <LegalPage title={t.legal.returnsTitle} body={t.legal.returns} />;
 }

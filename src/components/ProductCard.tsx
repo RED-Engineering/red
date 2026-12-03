@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { MediaFrame } from "@/components/MediaFrame";
+import { useI18n } from "@/components/I18nProvider";
 import { formatPrice } from "@/lib/format";
 import { hasFreeFile } from "@/lib/product-options";
 import type { RedProduct } from "@/content/types";
@@ -11,6 +14,7 @@ export function ProductCard({
   product: RedProduct;
   layout?: "stack" | "brick";
 }) {
+  const { locale, t } = useI18n();
   const freeFile = hasFreeFile(product.options);
   const priced = product.options.filter((o) => o.price > 0);
   const display = priced.find((o) => o.fulfillment === "PHYSICAL") ?? priced[0];
@@ -19,12 +23,13 @@ export function ProductCard({
     Math.min(...priced.map((o) => o.price)) !== Math.max(...priced.map((o) => o.price));
   const price =
     freeFile && !display
-      ? "FREE"
+      ? t.shop.free
       : !product.available || !display
         ? "—"
-        : `${from || freeFile ? "FROM " : ""}${formatPrice(
+        : `${from || freeFile ? t.shop.from : ""}${formatPrice(
             from ? Math.min(...priced.map((o) => o.price)) : display.price,
             product.currencyCode,
+            locale,
           )}`;
   const brick = layout === "brick";
 
@@ -32,9 +37,7 @@ export function ProductCard({
     <article>
       <Link href={`/products/${product.handle}`} className="group block">
         <div
-          className={`glass-media relative overflow-hidden transition-[border-color,background-color] duration-300 ${
-            brick ? "rounded-[2px]" : "rounded-[8px]"
-          }`}
+          className="frame relative overflow-hidden transition-transform duration-200 group-hover:-translate-y-1.5"
         >
           <MediaFrame
             tight

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { ProductViewer } from "@/components/ProductViewer";
 import { RedButton } from "@/components/RedButton";
 import { TechnicalMeta } from "@/components/TechnicalMeta";
+import { useI18n } from "@/components/I18nProvider";
 import { formatPrice } from "@/lib/format";
+import { displayOption } from "@/lib/option-label";
 import { hasFreeFile } from "@/lib/product-options";
 import { createCheckoutAction } from "@/lib/shopify/checkout-action";
 import type { RedProduct } from "@/content/types";
 
 export function ProductInfo({ product }: { product: RedProduct }) {
+  const { locale, t } = useI18n();
   const offersFreeFile = hasFreeFile(product.options);
   const purchasable = product.options.filter((o) => o.price > 0);
   const [selected, setSelected] = useState(
@@ -27,12 +30,12 @@ export function ProductInfo({ product }: { product: RedProduct }) {
   const optionIsFree = option?.fulfillment === "FREE";
   const isQuote = !optionIsFree && (!option || option.price <= 0);
   const specs = [
-    { label: "MATERIAL", value: product.material },
-    { label: "PROCESS", value: product.process },
-    { label: "DIMENSIONS", value: product.dimensions },
-    { label: "WEIGHT", value: product.weight },
-    { label: "REVISION", value: product.revision },
-    { label: "YEAR", value: product.year },
+    { label: t.shop.material, value: product.material },
+    { label: t.shop.process, value: product.process },
+    { label: t.shop.dimensions, value: product.dimensions },
+    { label: t.shop.weight, value: product.weight },
+    { label: t.shop.revision, value: product.revision },
+    { label: t.shop.year, value: product.year },
   ].filter((item) => item.value);
 
   useEffect(() => {
@@ -51,7 +54,7 @@ export function ProductInfo({ product }: { product: RedProduct }) {
 
   async function buy() {
     if (!option?.shopifyVariantId) {
-      setError("This product is not available for Shopify checkout yet.");
+      setError(t.shop.checkoutMissing);
       return;
     }
     setBusy(true);
@@ -62,7 +65,7 @@ export function ProductInfo({ product }: { product: RedProduct }) {
       ]);
       window.location.href = cart.checkoutUrl;
     } catch {
-      setError("Checkout could not start. Check the Shopify connection and try again.");
+      setError(t.shop.checkoutFail);
       setBusy(false);
     }
   }
@@ -79,13 +82,13 @@ export function ProductInfo({ product }: { product: RedProduct }) {
       });
       const data = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !data.ok) {
-        setError(data.error || "The email could not be saved.");
+        setError(data.error || t.shop.emailFail);
         setBusy(false);
         return;
       }
       setClaimed(true);
     } catch {
-      setError("The email could not be saved. Try again.");
+      setError(t.shop.emailRetry);
     }
     setBusy(false);
   }
@@ -111,14 +114,14 @@ export function ProductInfo({ product }: { product: RedProduct }) {
         {option ? (
           <p className="mt-8 font-mono text-2xl">
             {optionIsFree
-              ? "FREE"
+              ? t.shop.free
               : isQuote
-                ? "REQUEST QUOTE"
-                : formatPrice(option.price, product.currencyCode)}
+                ? t.shop.quote
+                : formatPrice(option.price, product.currencyCode, locale)}
           </p>
         ) : null}
         <p className="tech mt-2">
-          {product.available && option?.available ? "AVAILABLE" : "CURRENTLY UNAVAILABLE"}
+          {product.available && option?.available ? t.shop.available : t.shop.unavailable}
         </p>
 
         {product.options.length > 1 ? (
@@ -134,19 +137,19 @@ export function ProductInfo({ product }: { product: RedProduct }) {
                     : "border-paper/10 text-mute hover:border-paper/25"
                 }`}
               >
-                <span>{item.label}</span>
+                <span>{displayOption(item.label, t.shop)}</span>
                 <span>
                   {item.fulfillment === "FREE"
-                    ? "FREE"
+                    ? t.shop.free
                     : item.price > 0
-                      ? formatPrice(item.price, product.currencyCode)
-                      : "QUOTE"}
+                      ? formatPrice(item.price, product.currencyCode, locale)
+                      : t.shop.quote}
                 </span>
               </button>
             ))}
           </div>
         ) : product.options.length === 1 ? (
-          <p className="tech mt-6 text-mist">{product.options[0].label}</p>
+          <p className="tech mt-6 text-mist">{displayOption(product.options[0].label, t.shop)}</p>
         ) : null}
 
         <div className="mt-6">
@@ -154,14 +157,14 @@ export function ProductInfo({ product }: { product: RedProduct }) {
             claimed ? (
               <>
                 <RedButton href={`/api/free/download?handle=${encodeURIComponent(product.handle)}`}>
-                  DOWNLOAD FILE
+                  {t.shop.download}
                 </RedButton>
-                <p className="tech mt-3">The file is ready on this device.</p>
+                <p className="tech mt-3">{t.shop.ready}</p>
               </>
             ) : (
               <form onSubmit={(event) => void claim(event)} className="space-y-3">
                 <label className="block">
-                  <span className="tech text-mist">EMAIL</span>
+                  <span className="tech text-mist">{t.shop.email}</span>
                   <input
                     required
                     type="email"
@@ -172,31 +175,31 @@ export function ProductInfo({ product }: { product: RedProduct }) {
                   />
                 </label>
                 <RedButton type="submit" disabled={busy || !product.available}>
-                  {busy ? "SAVING" : "GET THE FILE"}
+                  {busy ? t.shop.saving : t.shop.getFile}
                 </RedButton>
-                <p className="tech text-mist">Email is stored only for this download.</p>
+                <p className="tech text-mist">{t.shop.emailNote}</p>
               </form>
             )
           ) : isQuote ? (
-            <RedButton href="/contact">TELL US WHAT YOU NEED</RedButton>
+            <RedButton href="/contact">{t.hero.primary}</RedButton>
           ) : (
             <>
               <RedButton
                 disabled={!product.available || !option?.available || busy || !option?.shopifyVariantId}
                 onClick={() => void buy()}
               >
-                {busy ? "OPENING SHOPIFY" : "BUY ON SHOPIFY"}
+                {busy ? t.shop.opening : t.shop.buy}
               </RedButton>
-              <p className="tech mt-3">Paid files and parts check out through Shopify.</p>
+              <p className="tech mt-3">{t.shop.checkoutNote}</p>
             </>
           )}
           {error ? <p className="mt-3 font-mono text-[12px] text-red">{error}</p> : null}
         </div>
 
         <p className="mt-8 max-w-sm border-t border-paper/10 pt-6 text-sm leading-6 text-mist">
-          Need a different size, material, or fit?{" "}
+          {t.shop.custom}{" "}
           <Link href="/contact" className="text-paper underline decoration-red/70 underline-offset-4 hover:text-red">
-            Tell us what the part has to do — we&apos;ll make that version.
+            {t.shop.customLink}
           </Link>
         </p>
 
@@ -208,9 +211,9 @@ export function ProductInfo({ product }: { product: RedProduct }) {
 
         {product.relatedProjectSlug && (
           <p className="mt-10 border-t border-paper/15 pt-6">
-            <span className="tech block">DESIGN STORY</span>
+            <span className="tech block">{t.shop.story}</span>
             <Link href={`/work/${product.relatedProjectSlug}`} className="mt-2 inline-block hover:text-red">
-              SEE HOW THIS WAS MADE →
+              {t.shop.made}
             </Link>
           </p>
         )}

@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/I18nProvider";
 import type { DrawingId } from "@/content/types";
 
 type Props = {
@@ -132,12 +135,13 @@ function Hinge() {
 }
 
 export function TechnicalDrawing({ id, className, explode }: Props) {
+  const { locale } = useI18n();
   return (
     <svg
       viewBox="0 0 800 520"
       className={className}
       role="img"
-      aria-label={`Technical drawing: ${id}`}
+      aria-label={`${locale === "ro" ? "Desen tehnic" : "Technical drawing"}: ${id}`}
     >
       <rect width="800" height="520" fill="#0B0B0B" />
       {id === "control" && <Control explode={explode} />}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/components/I18nProvider";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -182,6 +183,7 @@ function frameDistance(box: THREE.Box3, aspect: number, fov: number, margin: num
 }
 
 export function HeroAssembly() {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -217,6 +219,10 @@ export function HeroAssembly() {
     const assembledBox = new THREE.Box3();
     let frame = 0;
     let stopped = false;
+    let onScreen = true;
+    let looping = false;
+    let elapsed = 0;
+    let last = performance.now();
 
     const resize = () => {
       const width = canvas.clientWidth;
@@ -229,7 +235,6 @@ export function HeroAssembly() {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    const clock = new THREE.Clock(false);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -284,7 +289,6 @@ export function HeroAssembly() {
             .sort((a, b) => a.center.z - b.center.z),
         ];
 
-        resize();
         for (const part of ordered) {
           const box = part.geometry.boundingBox;
           if (!box) continue;
@@ -334,7 +338,10 @@ export function HeroAssembly() {
           root.add(pivot);
           parts.push({ pivot, mesh, lines, material, lineMaterial, explode });
         }
-        clock.start();
+        elapsed = 0;
+        last = performance.now();
+        resize();
+        startLoop();
       },
       undefined,
       () => {
@@ -343,15 +350,22 @@ export function HeroAssembly() {
     );
 
     const lookTarget = new THREE.Vector3();
-    const render = () => {
+    const render = (now: number) => {
       if (stopped) return;
+      if (!onScreen || document.hidden) {
+        looping = false;
+        return;
+      }
+      looping = true;
       frame = requestAnimationFrame(render);
+      const dt = Math.min(32, now - last);
+      last = now;
+      if (!reduce) elapsed = (elapsed + dt / 1000) % DURATION;
+      const seconds = reduce ? SPIN_START : elapsed;
       if (!parts.length) {
         renderer.render(scene, camera);
         return;
       }
-
-      const seconds = reduce ? SPIN_START : clock.getElapsedTime() % DURATION;
       const fade =
         seconds < 0.35
           ? easeInOut(seconds / 0.35)
@@ -400,13 +414,30 @@ export function HeroAssembly() {
 
       renderer.render(scene, camera);
     };
+    const startLoop = () => {
+      if (stopped || looping) return;
+      looping = true;
+      last = performance.now();
+      frame = requestAnimationFrame(render);
+    };
+    const onVisibility = () => {
+      if (!document.hidden) startLoop();
+    };
+    const screen = new IntersectionObserver((entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) startLoop();
+    });
+    screen.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibility);
     resize();
-    frame = requestAnimationFrame(render);
+    startLoop();
 
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      screen.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       renderer.dispose();
       for (const part of parts) {
         part.mesh.geometry.dispose();
@@ -422,7 +453,7 @@ export function HeroAssembly() {
       ref={canvasRef}
       className="h-full w-full"
       role="img"
-      aria-label="Press brake tool support. The parts start apart, their outlines are traced, they become solid, then assemble and turn."
+      aria-label={t.hero.assembly}
     />
   );
 }

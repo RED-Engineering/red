@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFreeProduct } from "@/content/free-products";
+import { getDict } from "@/i18n/server";
 import { isDatabaseConfigured, recordFreeDownload } from "@/lib/db";
 import { claimCookieName, FREE_CLAIM_MAX_AGE } from "@/lib/free-download";
 
@@ -15,25 +16,21 @@ export async function POST(request: Request) {
   const handle = String(body?.handle ?? "").trim();
   const product = getFreeProduct(handle);
 
+  const { t } = await getDict();
+
   if (!product || !validEmail(email)) {
-    return NextResponse.json({ ok: false, error: "A valid email is required." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: t.api.validEmail }, { status: 400 });
   }
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { ok: false, error: "Free downloads are not connected yet." },
-      { status: 503 },
-    );
+    return NextResponse.json({ ok: false, error: t.api.freeOff }, { status: 503 });
   }
 
   try {
     await recordFreeDownload(email, product.handle);
   } catch (error) {
     console.error("Free download claim failed.", error);
-    return NextResponse.json(
-      { ok: false, error: "The email could not be saved." },
-      { status: 500 },
-    );
+    return NextResponse.json({ ok: false, error: t.api.emailSaved }, { status: 500 });
   }
 
   const response = NextResponse.json({ ok: true });

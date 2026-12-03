@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { getDict } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Shipping" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDict();
+  return { title: t.legal.shippingTitle };
+}
 
-export default function ShippingPage() {
-  return (
-    <LegalPage
-      title="Shipping"
-      body="Physical objects ship after they are made or packed. Lead times depend on the part, not a warehouse clock. Digital files are delivered after payment is confirmed — they are not exposed as public downloads. Shopify calculates shipping at checkout when the store is connected."
-    />
-  );
+export default async function ShippingPage() {
+  const { t } = await getDict();
+  return <LegalPage title={t.legal.shippingTitle} body={t.legal.shipping} />;
 }

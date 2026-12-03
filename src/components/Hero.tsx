@@ -1,68 +1,58 @@
 import { HeroAssembly } from "@/components/HeroAssembly";
 import { RedButton } from "@/components/RedButton";
+import { getDict } from "@/i18n/server";
 
-const capabilities = [
-  ["01", "SHEET METAL"],
-  ["02", "MACHINING"],
-  ["03", "WELDING"],
-  ["04", "ANY PROCESS"],
-] as const;
-
-export function Hero() {
+export async function Hero() {
+  const { t } = await getDict();
   return (
-    <section className="relative overflow-hidden border-b border-paper/10 bg-panel">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_74%_42%,rgba(255,49,49,0.14),transparent_32%),linear-gradient(90deg,rgba(13,13,12,0.88)_0%,rgba(13,13,12,0.45)_46%,rgba(13,13,12,0.2)_100%)]" />
-      <div className="absolute top-0 right-0 h-full w-1.5 bg-red" />
+    <section className="relative overflow-hidden bg-ink">
+      <div className="absolute top-0 right-0 z-20 h-full w-px bg-red" aria-hidden />
 
-      <div className="shell relative z-10 grid items-center gap-1 pt-28 pb-6 lg:min-h-[740px] lg:grid-cols-12 lg:gap-6 lg:pt-36 lg:pb-16">
-        <div className="max-w-xl lg:col-span-5">
-          <p className="tech mb-5 text-red">ANY MANUFACTURING PROCESS</p>
-          <h1 className="display max-w-[11ch]">
-            ENGINEERING
+      <div className="shell relative z-10 grid items-end gap-6 pt-28 pb-8 lg:min-h-[100svh] lg:grid-cols-12 lg:pt-32 lg:pb-10">
+        <div className="lg:col-span-5 lg:pb-4">
+          <p className="tech mb-6 text-red">{t.hero.kicker}</p>
+          <h1 className="display">
+            {t.hero.l1}
             <br />
-            THAT
+            {t.hero.l2}
             <br />
-            FEELS
-            <br />
-            HUMAN.
+            {t.hero.l3}
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-8 text-mist lg:mt-6">
-            RED designs mechanical parts and assemblies, then prepares them for the process that
-            makes them — sheet metal, machining, laser, welding, printing, molding, or another
-            process the part needs.
-          </p>
-          <p className="mt-3 max-w-md text-[15px] leading-7 text-mist/80">
-            For a company that needs a part designed, an existing design made manufacturable, or
-            extra engineering capacity. A sketch is enough to start. Making the part is arranged
-            with partners when the job includes production.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
-            <RedButton href="/contact">TELL US WHAT YOU NEED</RedButton>
+          <p className="mt-6 max-w-md text-lg leading-8 text-mist">{t.hero.lede}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <RedButton href="/contact">{t.hero.primary}</RedButton>
             <RedButton href="/engineering" variant="ghost">
-              SEE THE SERVICES
+              {t.hero.secondary}
             </RedButton>
           </div>
+          <p className="tech mt-8">{t.hero.cue}</p>
         </div>
 
-        <div className="pointer-events-none mx-auto aspect-[4/5] w-full lg:col-span-7 lg:mx-0 lg:aspect-auto lg:h-[640px]">
+        <div className="relative mx-auto aspect-[4/5] w-full lg:col-span-7 lg:mx-0 lg:aspect-auto lg:h-[min(72vh,760px)]">
           <HeroAssembly />
         </div>
       </div>
 
-      <div className="relative border-t border-paper/10 bg-ink/90">
+      <div className="relative border-t border-paper/10">
         <div className="shell grid grid-cols-2 lg:grid-cols-4">
-          {capabilities.map(([number, label]) => (
+          {t.processes.map((process) => (
             <div
-              key={number}
-              className="flex min-h-20 items-center gap-4 border-r border-b border-paper/10 px-4 last:border-r-0 lg:border-b-0"
+              key={process.n}
+              className="flex min-h-24 flex-col justify-center gap-1 border-r border-b border-paper/10 px-4 py-4 max-lg:[&:nth-child(2n)]:border-r-0 max-lg:[&:nth-child(n+7)]:border-b-0 lg:min-h-[5.75rem] lg:[&:nth-child(4n)]:border-r-0 lg:[&:nth-child(n+5)]:border-b-0"
             >
-              <span className="font-display text-2xl font-bold text-red">{number}</span>
-              <span className="font-display text-sm font-semibold tracking-[0.08em] text-paper">
-                {label}
-              </span>
+              <div className="flex items-baseline gap-3">
+                <span className="font-display text-lg font-bold text-red">{process.n}</span>
+                <span className="font-display text-sm font-semibold tracking-[0.08em] text-paper">
+                  {process.title}
+                </span>
+              </div>
+              <p className="text-[13px] leading-5 text-mist">{process.line}</p>
             </div>
           ))}
         </div>
+        <p className="shell max-w-3xl py-4 text-[13px] leading-6 text-mute">
+          {t.hero.note}
+        </p>
       </div>
     </section>
   );

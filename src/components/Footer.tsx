@@ -1,16 +1,24 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { SocialLinks } from "@/components/SocialLinks";
-import { nav, site } from "@/lib/site";
+import { getDict } from "@/i18n/server";
+import { site } from "@/lib/site";
 
-const legal = [
-  { href: "/legal/privacy", label: "Privacy" },
-  { href: "/legal/terms", label: "Terms" },
-  { href: "/legal/shipping", label: "Shipping" },
-  { href: "/legal/returns", label: "Returns" },
-];
-
-export function Footer() {
+export async function Footer() {
+  const { t } = await getDict();
+  const index = [
+    { href: "/work", label: t.nav.work },
+    { href: "/products", label: t.nav.shop },
+    { href: "/engineering", label: t.nav.services },
+    { href: "/about", label: t.nav.about },
+    { href: "/contact", label: t.nav.contact },
+  ];
+  const legal = [
+    { href: "/legal/privacy", label: t.footer.privacy },
+    { href: "/legal/terms", label: t.footer.terms },
+    { href: "/legal/shipping", label: t.footer.shipping },
+    { href: "/legal/returns", label: t.footer.returns },
+  ];
   return (
     <footer className="mt-auto border-t border-paper/10 bg-panel">
       <div className="shell grid gap-12 py-16 md:grid-cols-12 md:py-20">
@@ -31,36 +39,28 @@ export function Footer() {
               href="/contact"
               className="mt-8 inline-block font-display text-xl font-semibold text-paper hover:text-red"
             >
-              START A PROJECT
+              {t.footer.start}
             </Link>
           )}
-          <p className="mt-3 max-w-sm text-sm leading-6 text-mist">
-            Mechanical parts for the process they need — sheet metal, machining, welding, printing,
-            molding, and the rest — made with partners when the job includes production.
-          </p>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-mist">{t.footer.blurb}</p>
           <SocialLinks className="mt-8" />
         </div>
 
         <div className="md:col-span-3">
-          <p className="tech mb-4">INDEX</p>
+          <p className="tech mb-4">{t.footer.index}</p>
           <ul className="space-y-2">
-            {nav.map((item) => (
+            {index.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-mist hover:text-paper">
                   {item.label}
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href="/contact" className="text-mist hover:text-paper">
-                CONTACT
-              </Link>
-            </li>
           </ul>
         </div>
 
         <div className="md:col-span-3">
-          <p className="tech mb-4">LEGAL</p>
+          <p className="tech mb-4">{t.footer.legal}</p>
           <ul className="space-y-2">
             {legal.map((item) => (
               <li key={item.href}>
@@ -76,7 +76,7 @@ export function Footer() {
       <div className="border-t border-paper/10">
         <div className="shell flex flex-col gap-3 py-5 font-mono text-[9px] tracking-[0.14em] text-mute md:flex-row md:items-center md:justify-between">
           <p>© 2026 RED</p>
-          <p>ANY PROCESS / MECHANICAL / PRODUCTION FILES</p>
+          <p>{t.footer.line}</p>
         </div>
       </div>
     </footer>

@@ -3,11 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { RedButton } from "@/components/RedButton";
+import { useI18n } from "@/components/I18nProvider";
+import { fill } from "@/i18n/messages";
 import { intakeLimits, projectTypes } from "@/lib/intake";
 
 const ease = [0.45, 0.05, 0.2, 1] as const;
 
-const materials = ["Steel", "Aluminium", "Polymer", "Brass", "Other"] as const;
+const materialIds = ["steel", "aluminium", "polymer", "brass", "other"] as const;
 
 const fieldClass =
   "h-11 w-full rounded-[2px] border border-paper/22 bg-ink/35 px-3 text-[15px] leading-none text-paper outline-none transition-[border-color,background-color] duration-500 ease-[cubic-bezier(0.45,0.05,0.2,1)] placeholder:text-mute focus:border-red focus:bg-ink/55";
@@ -27,6 +29,7 @@ function formatSize(bytes: number) {
 }
 
 export function ContactForm() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [error, setError] = useState("");
@@ -60,7 +63,7 @@ export function ContactForm() {
     }
     const total = next.reduce((sum, file) => sum + file.size, 0);
     if (next.length > intakeLimits.files || total > intakeLimits.totalBytes) {
-      setError("Keep files to 4, and 4 MB total.");
+      setError(t.form.fileLimit);
       setStatus("error");
       return;
     }
@@ -74,10 +77,10 @@ export function ContactForm() {
     if (hold) return;
     const form = event.currentTarget;
     const chosen = type || "open";
-    const materialName = material === "Other" ? materialOther.trim() : material;
-    if (material === "Other" && materialName.length < 2) {
+    const materialName = material === "other" ? materialOther.trim() : material ? t.form.materials[material as keyof typeof t.form.materials] : "";
+    if (material === "other" && materialName.length < 2) {
       setStatus("error");
-      setError("Say what the other material is.");
+      setError(t.form.otherMaterial);
       return;
     }
 
@@ -102,19 +105,19 @@ export function ContactForm() {
       if (response.status === 429) {
         setHold(body?.minutes || 60);
         setStatus("error");
-        setError(body?.error || "This device can send again in an hour.");
+        setError(body?.error || fill(t.form.hold, { min: body?.minutes || 60 }));
         return;
       }
       if (!response.ok || !body?.ok || !body.reference) {
         setStatus("error");
-        setError(body?.error || "Could not send. Try again.");
+        setError(body?.error || t.form.sendFail);
         return;
       }
       setReference(body.reference);
       setStatus("ok");
     } catch {
       setStatus("error");
-      setError("Could not send. Try again.");
+      setError(t.form.sendFail);
     }
   }
 
@@ -131,10 +134,10 @@ export function ContactForm() {
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.7, ease }}
-            className="glass-media overflow-hidden rounded-[2px] px-6 py-8 md:px-8"
+            className="sheet overflow-hidden px-6 py-8 md:px-8"
           >
-            <p className="tech text-red">RED / INTAKE</p>
-            <h2 className="run-round mt-3 text-4xl">Received.</h2>
+            <p className="tech text-red">{t.form.intake}</p>
+            <h2 className="run-round mt-3 text-4xl">{t.form.received}</h2>
             <p className="mt-6 font-mono text-[13px] tracking-[0.16em] text-paper">{reference}</p>
           </motion.section>
         ) : (
@@ -143,7 +146,7 @@ export function ContactForm() {
             onSubmit={onSubmit}
             exit={reduce ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.45, ease }}
-            className="glass-media overflow-hidden rounded-[2px]"
+            className="sheet overflow-hidden"
           >
             <div className="hidden" aria-hidden>
               <label>
@@ -153,25 +156,25 @@ export function ContactForm() {
             </div>
 
             <div className="border-b border-paper/12 px-5 py-5 sm:px-6">
-              <p className="tech text-red">RED / INTAKE</p>
-              <h2 className="run-round mt-2 text-[2rem] leading-none">Project brief</h2>
+              <p className="tech text-red">{t.form.intake}</p>
+              <h2 className="run-round mt-2 text-[2rem] leading-none">{t.form.brief}</h2>
             </div>
 
             <div className="px-5 sm:px-6">
-              <Block index="01" label="Client">
+              <Block index="01" label={t.form.client}>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Name">
+                  <Field label={t.form.name}>
                     <input name="name" required autoComplete="name" className={fieldClass} />
                   </Field>
-                  <Field label="Email">
+                  <Field label={t.form.email}>
                     <input name="email" type="email" required autoComplete="email" className={fieldClass} />
                   </Field>
                 </div>
               </Block>
 
-              <Block index="02" label="Project">
-                <p className="mb-3 text-[15px] leading-6 text-mist">Optional. Leave it if you are not sure.</p>
-                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Project type">
+              <Block index="02" label={t.form.project}>
+                <p className="mb-3 text-[15px] leading-6 text-mist">{t.form.optional}</p>
+                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.form.projectType}>
                   {projectTypes.map((item) => {
                     const selected = type === item.id;
                     return (
@@ -193,7 +196,7 @@ export function ContactForm() {
                           <span className="absolute inset-0 rounded-[2px] border border-paper/20 bg-ink/25" />
                         )}
                         <span className={`run-round relative text-[15px] leading-none ${selected ? "text-paper" : "text-mist"}`}>
-                          {item.label}
+                          {t.form.types[item.id]}
                         </span>
                       </button>
                     );
@@ -210,7 +213,7 @@ export function ContactForm() {
                       className="overflow-hidden"
                     >
                       <div className="pt-3">
-                        <Field label="What else">
+                        <Field label={t.form.whatElse}>
                           <input name="detail" required minLength={2} className={fieldClass} />
                         </Field>
                       </div>
@@ -219,10 +222,10 @@ export function ContactForm() {
                 </AnimatePresence>
               </Block>
 
-              <Block index="03" label="Build">
-                <p className="tech">Material</p>
+              <Block index="03" label={t.form.build}>
+                <p className="tech">{t.form.material}</p>
                 <div className="intake-picks mt-2">
-                  {materials.map((item) => {
+                  {materialIds.map((item) => {
                     const selected = material === item;
                     return (
                       <button
@@ -232,13 +235,13 @@ export function ContactForm() {
                         onClick={() => setMaterial(selected ? "" : item)}
                         className={choiceClass(selected)}
                       >
-                        <span className="run-round text-[15px] leading-none">{item}</span>
+                        <span className="run-round text-[15px] leading-none">{t.form.materials[item]}</span>
                       </button>
                     );
                   })}
                 </div>
                 <AnimatePresence initial={false}>
-                  {material === "Other" ? (
+                  {material === "other" ? (
                     <motion.div
                       key="material-other"
                       initial={reduce ? false : { height: 0, opacity: 0 }}
@@ -248,7 +251,7 @@ export function ContactForm() {
                       className="overflow-hidden"
                     >
                       <div className="pt-3">
-                        <Field label="What else">
+                        <Field label={t.form.whatElse}>
                           <input
                             name="material_other"
                             required
@@ -263,25 +266,25 @@ export function ContactForm() {
                   ) : null}
                 </AnimatePresence>
                 <div className="intake-specs mt-4">
-                  <Field label="Grade">
+                  <Field label={t.form.grade}>
                     <input
                       value={grade}
                       onChange={(event) => setGrade(event.target.value)}
-                      placeholder="If known"
+                      placeholder={t.form.ifKnown}
                       className={fieldClass}
                     />
                   </Field>
-                  <Field label="Quantity">
-                    <input name="quantity" inputMode="numeric" placeholder="Pcs" className={fieldClass} />
+                  <Field label={t.form.quantity}>
+                    <input name="quantity" inputMode="numeric" placeholder={t.form.pcs} className={fieldClass} />
                   </Field>
-                  <Field label="Need by">
+                  <Field label={t.form.needBy}>
                     <input name="deadline" type="date" className={`${fieldClass} [color-scheme:dark]`} />
                   </Field>
                 </div>
               </Block>
 
-              <Block index="04" label="Job">
-                <Field label="What it has to do">
+              <Block index="04" label={t.form.job}>
+                <Field label={t.form.mustDo}>
                   <textarea
                     name="description"
                     required
@@ -292,12 +295,12 @@ export function ContactForm() {
                 </Field>
               </Block>
 
-              <Block index="05" label="Files">
+              <Block index="05" label={t.form.files}>
                 <label className="flex cursor-pointer items-center justify-between gap-4 rounded-[2px] border border-dashed border-paper/30 px-4 py-3.5 transition-colors duration-500 hover:border-red">
                   <span>
-                    <span className="tech text-paper">Add files</span>
+                    <span className="tech text-paper">{t.form.addFiles}</span>
                     <span className="mt-1 block font-mono text-[10px] tracking-[0.08em] text-mute">
-                      OPTIONAL · STEP · STL · DXF · PDF · PNG · ZIP · 4 MB
+                      {t.form.fileHint}
                     </span>
                   </span>
                   <span aria-hidden className="font-mono text-lg text-red">
@@ -333,7 +336,7 @@ export function ContactForm() {
                               className="tech text-red"
                               onClick={() => setFiles((current) => current.filter((item) => item !== file))}
                             >
-                              Remove
+                              {t.form.remove}
                             </button>
                           </span>
                         </li>
@@ -347,13 +350,13 @@ export function ContactForm() {
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-paper/12 px-5 py-5 sm:px-6">
               {hold || status === "error" ? (
                 <p className="max-w-sm text-[13px] leading-5 text-red">
-                  {hold ? `This device can send again in ${hold} min.` : error}
+                  {hold ? fill(t.form.hold, { min: hold }) : error}
                 </p>
               ) : (
                 <span />
               )}
               <RedButton type="submit" disabled={status === "sending" || Boolean(hold)}>
-                {status === "sending" ? "SENDING" : "SEND"}
+                {status === "sending" ? t.form.sending : t.form.send}
               </RedButton>
             </div>
           </motion.form>

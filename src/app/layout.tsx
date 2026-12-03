@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, IBM_Plex_Mono, Oswald } from "next/font/google";
 import { Footer } from "@/components/Footer";
+import { I18nProvider } from "@/components/I18nProvider";
 import { Navbar } from "@/components/Navbar";
+import { WitnessWipe } from "@/components/WitnessWipe";
+import { getDict } from "@/i18n/server";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -29,46 +32,50 @@ const oswald = Oswald({
   weight: ["600", "700"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: site.title,
-    template: `%s — ${site.fullName}`,
-  },
-  description: site.description,
-  icons: {
-    icon: "/brand/red-mark.png",
-    apple: "/brand/red-mark.png",
-  },
-  openGraph: {
-    title: site.title,
-    description: site.description,
-    siteName: site.name,
-    type: "website",
-    locale: "en_US",
-  },
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getDict();
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: t.meta.title, template: `%s — ${site.fullName}` },
+    description: t.meta.description,
+    icons: {
+      icon: "/brand/red-mark.png",
+      apple: "/brand/red-mark.png",
+    },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: t.meta.title,
+      description: t.meta.description,
+      siteName: site.name,
+      type: "website",
+      locale: locale === "ro" ? "ro_RO" : "en_US",
+    },
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { locale, t } = await getDict();
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexMono.variable} ${oswald.variable} h-full antialiased`}
     >
       <body suppressHydrationWarning className="flex min-h-full flex-col bg-ink text-paper">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-red focus:px-3 focus:py-2 focus:text-ink"
-        >
-          Skip to content
-        </a>
-        <Navbar />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <I18nProvider locale={locale} messages={t}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-red focus:px-3 focus:py-2 focus:text-ink"
+          >
+            {t.skip}
+          </a>
+          <WitnessWipe />
+          <Navbar />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </I18nProvider>
       </body>
     </html>
   );

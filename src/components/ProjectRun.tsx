@@ -2,45 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-
-const steps = [
-  {
-    n: "01",
-    title: "Tell us",
-    line: "Send a sketch, a CAD file, a photo, a drawing, or a plain description. An idea is enough. You do not need a finished specification.",
-    out: "A reply that says what RED can take on, and what is still missing.",
-  },
-  {
-    n: "02",
-    title: "Define",
-    line: "RED reviews fit, material, quantity, and how the part has to be made, then agrees the scope before drawing starts.",
-    out: "A defined job. Cost and timing are agreed per project. There is no fixed package.",
-  },
-  {
-    n: "03",
-    title: "Design",
-    line: "The part or assembly is modeled and checked against how it has to fit, move, and be manufactured.",
-    out: "A design you can review before it is documented for production.",
-  },
-  {
-    n: "04",
-    title: "Document",
-    line: "CAD is the 3D file. A flat pattern is the sheet unfolded, with the bend lines, so it can be cut before it is folded. A BOM is the parts list.",
-    out: "Whichever of those the scope includes: models, flat patterns, drawings, a parts list.",
-  },
-  {
-    n: "05",
-    title: "Make",
-    line: "Only when making the part is in the scope. The process follows the part: sheet metal, machining, laser, waterjet, welding, printing, molding, or another process you name. RED arranges that with partners and does not own every machine.",
-    out: "A prototype or a part, if that was agreed. Otherwise this step does not happen.",
-  },
-  {
-    n: "06",
-    title: "Deliver",
-    line: "You receive the files, the part, or both — the deliverable named in the scope.",
-    out: "What was agreed. Nothing implied beyond that.",
-  },
-] as const;
+import { useI18n } from "@/components/I18nProvider";
 
 const ease = [0.45, 0.05, 0.2, 1] as const;
 
@@ -57,6 +19,8 @@ function CornerMarks() {
 }
 
 export function ProjectRun() {
+  const { t } = useI18n();
+  const steps = t.run;
   const reduce = useReducedMotion() === true;
   const listRef = useRef<HTMLOListElement>(null);
   const stepsRef = useRef<(HTMLLIElement | null)[]>([]);
@@ -88,17 +52,15 @@ export function ProjectRun() {
   };
 
   return (
-    <section id="process" className="surface-dark scroll-mt-24 py-16 md:py-24">
+    <section id="process" className="surface-dark scroll-mt-24 border-t border-paper/10 py-20 md:py-28">
       <div className="shell lg:grid lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <h2 className="run-round max-w-[9ch] text-[2.8rem] leading-[1.02] md:text-6xl">
-              How a project runs
+            <p className="tech mb-4 text-red">{t.home.runIndex}</p>
+            <h2 className="run-round max-w-[12ch] text-[2.8rem] leading-[1.02] md:text-6xl">
+              {t.home.runTitle}
             </h2>
-            <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">
-              From the first note to the files or the part. Every stage is only included if the
-              scope says so.
-            </p>
+            <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">{t.home.runLede}</p>
             <div className="mt-7 flex max-w-xs gap-1.5" aria-hidden>
               {steps.map((step, index) => (
                 <span
@@ -183,21 +145,20 @@ export function ProjectRun() {
                   </div>
 
                   <motion.article
-                    className={`relative overflow-hidden rounded-[12px] px-5 py-6 transition-[background-color,box-shadow] duration-[1100ms] ease-[cubic-bezier(0.45,0.05,0.2,1)] md:px-7 md:py-7 ${
-                      on ? "bg-paper/[0.045] shadow-[0_24px_70px_rgba(0,0,0,0.28)]" : "bg-transparent"
+                    className={`relative overflow-hidden rounded-[2px] px-5 py-6 transition-colors duration-300 md:px-7 md:py-7 ${
+                      on ? "bg-paper/[0.045]" : "bg-transparent"
                     }`}
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
+                    initial={reduce ? false : { opacity: 0, y: 8 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: reduce ? 0 : 0.9, ease }}
+                    transition={{ duration: reduce ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <div
                       aria-hidden
-                      className={`pointer-events-none transition-opacity duration-1000 ease-[cubic-bezier(0.45,0.05,0.2,1)] ${
+                      className={`pointer-events-none transition-opacity duration-300 ${
                         on ? "opacity-100" : "opacity-0"
                       }`}
                     >
-                      <span className="absolute -top-8 -left-6 h-32 w-32 rounded-full bg-red/25 blur-3xl" />
                       <CornerMarks />
                     </div>
                     <div className="relative flex items-start justify-between gap-6">
@@ -207,7 +168,7 @@ export function ProjectRun() {
                         </h3>
                         <p className="mt-3 text-[15px] leading-7 text-mist">{step.line}</p>
                         <p className="mt-3 text-[15px] leading-7 text-paper">
-                          <span className="text-red">You get. </span>
+                          <span className="text-red">{t.youGet}</span>
                           {step.out}
                         </p>
                       </div>

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fill } from "@/i18n/messages";
+import { getDict } from "@/i18n/server";
 import { intakeLimits, intakeReference, readIntake, type IntakeFile } from "@/lib/intake";
 import { intakeWait, writeIntakeStamp } from "@/lib/intake-limit";
 import { sendIntake } from "@/lib/intake-mail";
+import { site } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -14,9 +17,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const wait = intakeWait(request);
+  const { t } = await getDict();
   if (wait) {
     return NextResponse.json(
-      { ok: false, error: `This device can send again in ${wait.minutes} min.`, minutes: wait.minutes },
+      { ok: false, error: fill(t.api.hour, { min: wait.minutes }), minutes: wait.minutes },
       { status: 429 },
     );
   }
@@ -25,7 +29,7 @@ export async function POST(request: NextRequest) {
   const reference = intakeReference();
   const parsed = readIntake(form, reference);
   if (!parsed.ok) {
-    return NextResponse.json({ ok: false, error: parsed.error }, { status: 400 });
+    return NextResponse.json({ ok: false, error: t.api[parsed.error] }, { status: 400 });
   }
 
   const uploads = form
@@ -37,7 +41,7 @@ export async function POST(request: NextRequest) {
   for (const file of uploads) {
     if (file.size > intakeLimits.fileBytes || total + file.size > intakeLimits.totalBytes) {
       return NextResponse.json(
-        { ok: false, error: "Files must stay within 4 MB total. Send larger CAD to the studio email." },
+        { ok: false, error: t.api.fileSize },
         { status: 400 },
       );
     }
@@ -54,12 +58,14 @@ export async function POST(request: NextRequest) {
   try {
     const sent = await sendIntake(intake);
     if (!sent.ok) {
-      return NextResponse.json({ ok: false, error: sent.error, code: sent.code }, { status: 502 });
+      const error =
+        sent.code === "activation" ? fill(t.api.activation, { email: site.email }) : t.api.inbox;
+      return NextResponse.json({ ok: false, error, code: sent.code }, { status: 502 });
     }
   } catch (error) {
     console.error("RED intake mail failed", error instanceof Error ? error.message : "unknown");
     return NextResponse.json(
-      { ok: false, error: "The studio inbox did not accept this sheet." },
+      { ok: false, error: t.api.inbox },
       { status: 502 },
     );
   }

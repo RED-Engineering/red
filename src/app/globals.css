@@ -146,6 +146,11 @@ a {
   gap: 3px;
 }
 
+.shop-wall:has(> :only-child) {
+  grid-template-columns: minmax(0, 36rem);
+  justify-content: center;
+}
+
 @media (min-width: 640px) {
   .shop-wall {
     grid-template-columns: 1fr 1fr;
@@ -309,6 +314,11 @@ h3,
   border-bottom: 1px solid;
 }
 
+.group:hover .frame::before,
+.group:hover .frame::after {
+  opacity: 1;
+}
+
 .grid-bg {
   background-color: var(--graphite);
   background-image:
@@ -338,23 +348,6 @@ h3,
   flex: none;
 }
 
-.brand-mark::after,
-.red-led::after {
-  content: "";
-  position: absolute;
-  inset: 20%;
-  z-index: -1;
-  border-radius: 50%;
-  background: var(--red);
-  opacity: 0.08;
-  filter: blur(14px);
-  animation: indicator-breathe 4.6s ease-in-out infinite;
-}
-
-.brand-mark:hover::after {
-  opacity: 0.14;
-}
-
 .red-led {
   position: relative;
   display: inline-block;
@@ -362,12 +355,12 @@ h3,
   height: 6px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 10px rgba(255, 49, 49, 0.14);
 }
 
-.red-led::after {
-  inset: -5px;
-  animation-delay: -1.7s;
+.sheet {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
 }
 
 .link-line {
@@ -394,26 +387,11 @@ h3,
 }
 
 .media-lift {
-  transition:
-    transform 600ms var(--ease-physical),
-    box-shadow 600ms var(--ease-physical);
+  transition: transform 200ms var(--ease-physical);
 }
 
 .group:hover .media-lift {
-  transform: translateY(-3px) scale(1.012);
-  box-shadow: var(--shadow-object);
-}
-
-@keyframes indicator-breathe {
-  0%,
-  100% {
-    opacity: 0.035;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 0.12;
-    transform: scale(1.08);
-  }
+  transform: translateY(-6px);
 }
 
 @keyframes inspect {
@@ -461,81 +439,28 @@ h3,
   }
 }
 
-@keyframes project-cta-float {
-  0%,
+@keyframes witness {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  68% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
   100% {
-    transform: translate3d(0, 0, 0);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.26),
-      0 10px 18px rgba(0, 0, 0, 0.34),
-      0 16px 28px rgba(255, 49, 49, 0.22);
-  }
-  50% {
-    transform: translate3d(0, -9px, 0);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.36),
-      0 20px 30px rgba(0, 0, 0, 0.2),
-      0 32px 48px rgba(255, 49, 49, 0.34);
+    transform: scaleX(1);
+    opacity: 0;
   }
 }
 
-@keyframes project-cta-shadow {
-  0%,
-  100% {
-    transform: translate3d(0, 1px, 0) scaleX(1);
-    opacity: 0.62;
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
   }
-  50% {
-    transform: translate3d(0, 10px, 0) scaleX(0.74);
-    opacity: 0.28;
+  to {
+    transform: scaleX(1);
   }
-}
-
-@keyframes project-cta-arrow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(5px, 0, 0);
-  }
-}
-
-.project-cta-shadow {
-  position: absolute;
-  z-index: 0;
-  right: 10%;
-  bottom: 1px;
-  left: 10%;
-  height: 14px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(255, 49, 49, 0.55), transparent 70%);
-  filter: blur(8px);
-  animation: project-cta-shadow 5.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.project-cta-float {
-  position: relative;
-  z-index: 1;
-  animation: project-cta-float 5.4s ease-in-out infinite;
-}
-
-.project-cta-arrow {
-  display: inline-block;
-  animation: project-cta-arrow 5.4s ease-in-out infinite;
-}
-
-.project-cta-float:hover .project-cta-arrow {
-  animation: none;
-  transform: translate3d(7px, 0, 0);
-  transition: transform 220ms var(--ease-physical);
-}
-
-.project-cta-out .project-cta-float,
-.project-cta-out .project-cta-shadow,
-.project-cta-out .project-cta-arrow {
-  animation-play-state: paused;
 }
 
 model-viewer {
@@ -557,12 +482,8 @@ model-viewer {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  .media-lift,
+  .link-line::after {
+    transition: none;
   }
 }

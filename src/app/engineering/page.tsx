@@ -2,28 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RedButton } from "@/components/RedButton";
 import { ServiceRun } from "@/components/ServiceRun";
+import { getDict } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Mechanical design for sheet metal, machining, laser, welding, printing, molding, and other processes, plus the CAD and drawings to make the part.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDict();
+  return { title: t.servicesPage.title, description: t.servicesPage.meta };
+}
 
-export default function EngineeringPage() {
+export default async function EngineeringPage() {
+  const { t } = await getDict();
   return (
     <>
       <header className="shell pt-32 md:pt-40">
-        <h1 className="section-title max-w-[16ch]">The part, the process, and the files to make it.</h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-mist">
-          RED designs physical parts for the manufacturing process they need. Sheet metal is one
-          process. Machining, cutting, welding, printing, and molding are others. Bring one part,
-          an existing model, or an idea with no files yet. The sketches below are studies, not
-          client projects.
-        </p>
+        <h1 className="section-title max-w-[16ch]">{t.servicesPage.h1}</h1>
+        <p className="mt-6 max-w-xl text-lg leading-8 text-mist">{t.servicesPage.lede}</p>
         <p className="mt-4 max-w-xl text-[15px] leading-7 text-mist">
-          A single task, a product, or extra capacity for your team.{" "}
+          {t.servicesPage.scope}{" "}
           <Link href="/#engage" className="text-paper underline decoration-red/70 underline-offset-4 hover:text-red">
-            See how a job can be scoped.
+            {t.servicesPage.scopeLink}
           </Link>
         </p>
       </header>
@@ -32,13 +28,10 @@ export default function EngineeringPage() {
 
       <section className="shell py-12 pb-24 md:py-16">
         <div className="glass-media max-w-2xl rounded-[8px] p-8 md:p-10">
-          <h2 className="section-title max-w-[14ch]">Tell us what you need.</h2>
-          <p className="mt-5 max-w-md text-lg leading-8 text-mist">
-            A description is enough. Drawings, CAD, photos, material, and quantity help when you
-            have them. The scope is agreed before work starts.
-          </p>
+          <h2 className="section-title max-w-[14ch]">{t.servicesPage.closeTitle}</h2>
+          <p className="mt-5 max-w-md text-lg leading-8 text-mist">{t.servicesPage.closeLede}</p>
           <div className="mt-8">
-            <RedButton href="/contact">TELL US WHAT YOU NEED</RedButton>
+            <RedButton href="/contact">{t.hero.primary}</RedButton>
           </div>
         </div>
       </section>

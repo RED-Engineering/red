@@ -2,47 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useI18n } from "@/components/I18nProvider";
 
-const services = [
-  {
-    n: "01",
-    title: "CAD",
-    line: "The 3D model and the dimensioned drawing a maker can follow. Use this when the idea is clear and the missing piece is a file someone can build from.",
-    out: "The model and the drawings for the parts in scope.",
-  },
-  {
-    n: "02",
-    title: "Design",
-    line: "A sketch, a photo, or a brief turned into a form that can be held, assembled, and made. Use this when you have the need and not yet the shape.",
-    out: "A design reviewed for use and manufacturing, not only a render.",
-  },
-  {
-    n: "03",
-    title: "Mechanical",
-    line: "Parts that have to fit, move, or meet: mechanisms, mounts, and assemblies. Use this when the problem is how pieces work together.",
-    out: "The assembly model and the drawings for the parts that were agreed.",
-  },
-  {
-    n: "04",
-    title: "Sheet metal",
-    line: "Brackets, covers, panels, and formed parts that are cut and bent. The flat pattern is the sheet unfolded, with the bend lines marked, so it can be cut before folding.",
-    out: "The formed model, the flat pattern, and the bend drawing.",
-  },
-  {
-    n: "05",
-    title: "Fabrication",
-    line: "The process the part needs: sheet metal, machining, laser, waterjet, welding, printing, molding, finishing, or another process you name. RED designs for it and arranges making with partners. RED does not own the machines.",
-    out: "The physical part, only if making it was in the scope. Otherwise you receive the files.",
-  },
-  {
-    n: "06",
-    title: "Prototype",
-    line: "A physical check before more are made, then the assembly if that was agreed. Use this when the design has to be tested in the hand.",
-    out: "Something you can test, and the drawing changes that come out of the test.",
-  },
-] as const;
-
-type ServiceId = (typeof services)[number]["n"];
+const serviceIds = ["01", "02", "03", "04", "05", "06"] as const;
+type ServiceId = (typeof serviceIds)[number];
 
 const ease = [0.45, 0.05, 0.2, 1] as const;
 const ink = "#F1EEE6";
@@ -166,13 +129,14 @@ function MechanicalSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
 }
 
 function SheetSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
+  const { t } = useI18n();
   return (
     <g>
       <rect x="48" y="58" width="210" height="100" fill="#121211" stroke={ink} strokeWidth="1.5" />
       <path d="M150 58 V158" stroke={accent} strokeWidth="1.2" strokeDasharray="5 4" />
       <path d="M142 58 L150 70 L158 58 M142 158 L150 146 L158 158" fill="none" stroke={accent} strokeWidth="1.1" />
       <Label x="78" y="48">
-        FLAT
+        {t.servicesPage.flat}
       </Label>
       <path d="M278 108 H330" stroke={dim} strokeWidth="1.2" />
       <path d="M320 100 L334 108 L320 116" fill="none" stroke={dim} strokeWidth="1.2" />
@@ -186,13 +150,14 @@ function SheetSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
         transition={{ duration: 1.5, ease }}
       />
       <Label x="520" y="50">
-        FOLD
+        {t.servicesPage.fold}
       </Label>
     </g>
   );
 }
 
 function MakeSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
+  const { t } = useI18n();
   return (
     <g>
       <rect x="36" y="70" width="170" height="78" fill="#121211" stroke={ink} strokeWidth="1.4" />
@@ -206,7 +171,7 @@ function MakeSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
         transition={{ duration: 1.6, ease }}
       />
       <Label x="36" y="58">
-        LASER
+        {t.servicesPage.laser}
       </Label>
 
       <rect x="250" y="78" width="180" height="70" fill="#121211" stroke={ink} strokeWidth="1.4" />
@@ -220,7 +185,7 @@ function MakeSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
         transition={{ duration: 1.8, ease }}
       />
       <Label x="250" y="64">
-        WATERJET
+        {t.servicesPage.waterjet}
       </Label>
 
       <path d="M492 132 L548 178 L604 132" fill="none" stroke={ink} strokeWidth="1.6" />
@@ -230,7 +195,7 @@ function MakeSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
         <path d="M530 104 L548 124 L566 104" fill={ink} />
       </motion.g>
       <Label x="500" y="36">
-        BEND
+        {t.servicesPage.bend}
       </Label>
     </g>
   );
@@ -256,8 +221,9 @@ function BuildSketch({ on, reduce }: { on: boolean; reduce: boolean }) {
 }
 
 function Sketch({ id, on, reduce }: { id: ServiceId; on: boolean; reduce: boolean }) {
+  const { t } = useI18n();
   return (
-    <svg viewBox="0 0 720 220" className="block h-auto w-full" role="img" aria-label="Service sketch">
+    <svg viewBox="0 0 720 220" className="block h-auto w-full" role="img" aria-label={t.servicesPage.sketch}>
       <rect width="720" height="220" fill="transparent" />
       {id === "01" ? <CadSketch on={on} reduce={reduce} /> : null}
       {id === "02" ? <DesignSketch on={on} reduce={reduce} /> : null}
@@ -270,6 +236,8 @@ function Sketch({ id, on, reduce }: { id: ServiceId; on: boolean; reduce: boolea
 }
 
 export function ServiceRun() {
+  const { t } = useI18n();
+  const services = t.services;
   const reduce = useReducedMotion() === true;
   const listRef = useRef<HTMLOListElement>(null);
   const stepsRef = useRef<(HTMLLIElement | null)[]>([]);
@@ -305,11 +273,8 @@ export function ServiceRun() {
       <div className="shell lg:grid lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <h2 className="run-round max-w-[8ch] text-[2.8rem] leading-[1.02] md:text-6xl">What we do</h2>
-            <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">
-              Sheet metal is one process, not the limit. Design is RED’s work. Making the part is
-              arranged with partners when the job includes production.
-            </p>
+            <h2 className="run-round max-w-[10ch] text-[2.8rem] leading-[1.02] md:text-6xl">{t.servicesPage.what}</h2>
+            <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">{t.servicesPage.whatLede}</p>
             <div className="mt-7 flex max-w-xs gap-1.5" aria-hidden>
               {services.map((step, index) => (
                 <span
@@ -390,13 +355,13 @@ export function ServiceRun() {
                   </div>
 
                   <motion.article
-                    className={`relative overflow-hidden rounded-[12px] px-5 py-6 transition-[background-color,box-shadow] duration-[1100ms] ease-[cubic-bezier(0.45,0.05,0.2,1)] md:px-7 md:py-7 ${
-                      on ? "bg-paper/[0.045] shadow-[0_24px_70px_rgba(0,0,0,0.28)]" : "bg-transparent"
+                    className={`relative overflow-hidden rounded-[2px] px-5 py-6 transition-colors duration-300 md:px-7 md:py-7 ${
+                      on ? "bg-paper/[0.045]" : "bg-transparent"
                     }`}
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
+                    initial={reduce ? false : { opacity: 0, y: 8 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: reduce ? 0 : 0.9, ease }}
+                    transition={{ duration: reduce ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <div
                       aria-hidden
@@ -404,7 +369,6 @@ export function ServiceRun() {
                         on ? "opacity-100" : "opacity-0"
                       }`}
                     >
-                      <span className="absolute -top-8 -left-6 h-32 w-32 rounded-full bg-red/25 blur-3xl" />
                       <CornerMarks />
                     </div>
                     <div className="relative flex items-start justify-between gap-6">
@@ -414,7 +378,7 @@ export function ServiceRun() {
                         </h3>
                         <p className="mt-3 text-[15px] leading-7 text-mist">{step.line}</p>
                         <p className="mt-3 text-[15px] leading-7 text-paper">
-                          <span className="text-red">You receive. </span>
+                          <span className="text-red">{t.youReceive}</span>
                           {step.out}
                         </p>
                       </div>
@@ -431,7 +395,7 @@ export function ServiceRun() {
                         on ? "opacity-100" : "opacity-55"
                       }`}
                     >
-                      <Sketch id={step.n} on={on} reduce={reduce} />
+                      <Sketch id={step.n as ServiceId} on={on} reduce={reduce} />
                     </div>
                     <span
                       aria-hidden

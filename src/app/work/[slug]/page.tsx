@@ -5,6 +5,7 @@ import { MediaFrame } from "@/components/MediaFrame";
 import { RedButton } from "@/components/RedButton";
 import { TechnicalMeta } from "@/components/TechnicalMeta";
 import { getProject, projects } from "@/content/projects";
+import { getDict } from "@/i18n/server";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,8 +15,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const { t } = await getDict();
   const project = getProject(slug);
-  if (!project) return { title: "Project" };
+  if (!project) return { title: t.work.project };
   return {
     title: project.title,
     description: project.oneLiner,
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
+  const { t } = await getDict();
   const project = getProject(slug);
   if (!project) notFound();
   const latest = project.revisions.at(-1);
@@ -48,10 +51,10 @@ export default async function ProjectPage({ params }: Props) {
         <div className="self-end lg:col-span-4 lg:col-start-9">
           <TechnicalMeta
             items={[
-              { label: "YEAR", value: project.year },
-              { label: "ROLE", value: project.role },
-              { label: "PROCESS", value: project.process },
-              { label: "STATUS", value: project.status },
+              { label: t.work.year, value: project.year },
+              { label: t.work.role, value: project.role },
+              { label: t.work.process, value: project.process },
+              { label: t.work.status, value: project.status },
             ].filter((item) => item.value)}
           />
         </div>
@@ -74,12 +77,12 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="shell py-12 md:py-16">
         <div className="grid gap-3">
-          <Story index="01" title="The problem" body={project.problem} />
-          <Story index="02" title="The idea" body={project.idea} />
-          <Story index="03" title="The CAD" body={project.cad} />
-          <Story index="04" title="The prototype" body={project.prototype} />
-          <Story index="05" title="The manufacturing" body={project.manufacturing} />
-          <Story index="06" title="The result" body={project.result} />
+          <Story index="01" title={t.work.problem} body={project.problem} />
+          <Story index="02" title={t.work.idea} body={project.idea} />
+          <Story index="03" title={t.work.cad} body={project.cad} />
+          <Story index="04" title={t.work.prototype} body={project.prototype} />
+          <Story index="05" title={t.work.manufacturing} body={project.manufacturing} />
+          <Story index="06" title={t.work.result} body={project.result} />
         </div>
 
         {gallery.slice(2).length > 0 ? (
@@ -95,8 +98,12 @@ export default async function ProjectPage({ params }: Props) {
         {project.revisions.length > 0 ? (
           <section className="glass-media mt-3 rounded-[8px] p-6 md:p-8">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="text-4xl tracking-[-0.045em]">Revision</h2>
-              {latest ? <p className="tech text-red">CURRENT / {latest.rev}</p> : null}
+              <h2 className="text-4xl tracking-[-0.045em]">{t.work.revision}</h2>
+              {latest ? (
+                <p className="tech text-red">
+                  {t.work.current} / {latest.rev}
+                </p>
+              ) : null}
             </div>
             <ul className="mt-6 divide-y divide-paper/10">
               {project.revisions.map((rev) => (
@@ -113,10 +120,10 @@ export default async function ProjectPage({ params }: Props) {
       {project.relatedProductHandle && (
         <section className="shell pb-16">
           <div className="glass-media max-w-2xl rounded-[8px] p-8 md:p-10">
-            <p className="tech text-red">IN THE SHOP</p>
+            <p className="tech text-red">{t.work.inShop}</p>
             <h2 className="mt-4 text-5xl tracking-[-0.05em]">{project.title}</h2>
             <div className="mt-8">
-              <RedButton href={`/products/${project.relatedProductHandle}`}>VIEW PRODUCT</RedButton>
+              <RedButton href={`/products/${project.relatedProductHandle}`}>{t.work.viewProduct}</RedButton>
             </div>
           </div>
         </section>
@@ -124,7 +131,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <p className="shell py-10">
         <Link href="/work" className="tech link-line inline-block py-2 hover:text-red">
-          ← ALL WORK
+          {t.work.all}
         </Link>
       </p>
     </article>

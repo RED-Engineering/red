@@ -4,53 +4,37 @@ import { DrawingSheet } from "@/components/DrawingSheet";
 import { ProjectGrid } from "@/components/ProjectCard";
 import { RedButton } from "@/components/RedButton";
 import { projects } from "@/content/projects";
+import { getDict } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "Photographed RED projects go here when they exist. Until then, the page shows the kinds of parts the studio designs.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDict();
+  return { title: t.work.title, description: t.work.meta };
+}
 
-const studies = [
-  {
-    drawing: "control" as const,
-    caption: "ENCLOSURE",
-    line: "Electrical housings and equipment covers: a box that fits what is inside and can be made from sheet.",
-  },
-  {
-    drawing: "mount" as const,
-    caption: "BRACKET",
-    line: "Sheet-metal brackets and mounts: cut flat, then bent, with a drawing a fabricator can follow.",
-  },
-  {
-    drawing: "hinge" as const,
-    caption: "ASSEMBLY",
-    line: "Mechanisms and small assemblies: parts that have to fit, fasten, or move together.",
-  },
-];
+const drawings = ["control", "mount", "hinge"] as const;
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const { locale, t } = await getDict();
+  const study = locale === "ro" ? "STUDIU" : "STUDY";
+  const studies = drawings.map((drawing, index) => ({
+    drawing,
+    caption: t.work.studies[index].caption,
+    line: t.work.studies[index].line,
+  }));
+
   return (
     <div className="relative min-h-[80vh] overflow-x-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_0%,rgba(255,49,49,0.14),transparent_36%)]" />
       <div className="shell relative pt-32 pb-28">
-        <div className="text-center">
-          <h1 className="display">WORK</h1>
-          <p className="mx-auto mt-6 max-w-lg text-lg leading-8 text-mist">
-            Finished jobs, photographed. Nothing goes on this wall until the part is real and the
-            photo is real.
-          </p>
-        </div>
+        <p className="tech text-red">{t.work.kicker}</p>
+        <h1 className="section-title mt-4 max-w-[16ch]">{t.work.h1}</h1>
+        <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{t.work.lede}</p>
 
         {projects.length === 0 ? (
-          <div className="glass-media mx-auto mt-16 max-w-xl rounded-[8px] px-6 py-10 text-center md:px-10">
-            <p className="font-display text-4xl tracking-[-0.04em] md:text-5xl">No project photos yet.</p>
-            <p className="mx-auto mt-4 max-w-sm text-lg leading-8 text-mist">
-              A job is added here after it is made and photographed. The studies below are examples
-              of the kind of part, not completed client work.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <RedButton href="/contact">TELL US WHAT YOU NEED</RedButton>
+          <div className="mt-14 max-w-xl border-t border-paper/10 pt-8">
+            <p className="font-display text-4xl tracking-[-0.04em] md:text-5xl">{t.work.emptyTitle}</p>
+            <p className="mt-4 max-w-sm text-lg leading-8 text-mist">{t.work.emptyLede}</p>
+            <div className="mt-8">
+              <RedButton href="/contact">{t.hero.primary}</RedButton>
             </div>
           </div>
         ) : (
@@ -60,24 +44,22 @@ export default function WorkPage() {
         )}
 
         <section className="mt-20">
-          <h2 className="section-title max-w-[14ch]">The kind of part</h2>
-          <p className="mt-4 max-w-xl text-lg leading-8 text-mist">
-            Labeled studies. They show the object, not a customer, a quantity, or a result.
-          </p>
+          <h2 className="section-title max-w-[14ch]">{t.work.kindTitle}</h2>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-mist">{t.work.kindLede}</p>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {studies.map((study) => (
-              <figure key={study.caption}>
-                <DrawingSheet drawing={study.drawing} fig="STUDY" caption={study.caption} />
-                <figcaption className="mt-4 text-[15px] leading-7 text-mist">{study.line}</figcaption>
+            {studies.map((item) => (
+              <figure key={item.caption}>
+                <DrawingSheet drawing={item.drawing} fig={study} caption={item.caption} />
+                <figcaption className="mt-4 text-[15px] leading-7 text-mist">{item.line}</figcaption>
               </figure>
             ))}
           </div>
           <p className="mt-10 max-w-xl text-[15px] leading-7 text-mist">
-            A real part you can buy today is in the{" "}
+            {t.work.shop}{" "}
             <Link href="/products" className="text-paper underline decoration-red/70 underline-offset-4 hover:text-red">
-              shop
+              {t.work.shopLink}
             </Link>
-            , separate from custom project work.
+            {t.work.shopTail}
           </p>
         </section>
       </div>

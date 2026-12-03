@@ -56,12 +56,14 @@ function clip(value: FormDataEntryValue | null, max: number) {
   return String(value ?? "").trim().slice(0, max);
 }
 
+export type IntakeError = "sheet" | "name" | "email" | "type" | "other" | "description" | "files";
+
 export function readIntake(
   form: FormData,
   reference: string,
-): { ok: true; intake: Intake } | { ok: false; error: string } {
+): { ok: true; intake: Intake } | { ok: false; error: IntakeError } {
   if (clip(form.get("company_website"), 200)) {
-    return { ok: false, error: "Could not send this sheet." };
+    return { ok: false, error: "sheet" };
   }
 
   const name = clip(form.get("name"), 80);
@@ -70,18 +72,18 @@ export function readIntake(
   const description = clip(form.get("description"), 4000);
   const detail = clip(form.get("detail"), 80);
 
-  if (name.length < 2) return { ok: false, error: "Add a name." };
-  if (!emailPattern.test(email)) return { ok: false, error: "Add a valid email." };
-  if (!typeIds.has(type)) return { ok: false, error: "Choose a project type." };
-  if (type === "other" && detail.length < 2) return { ok: false, error: "Say what the other project is." };
-  if (description.length < 4) return { ok: false, error: "Add a short description." };
+  if (name.length < 2) return { ok: false, error: "name" };
+  if (!emailPattern.test(email)) return { ok: false, error: "email" };
+  if (!typeIds.has(type)) return { ok: false, error: "type" };
+  if (type === "other" && detail.length < 2) return { ok: false, error: "other" };
+  if (description.length < 4) return { ok: false, error: "description" };
 
   const files = form
     .getAll("files")
     .filter((file): file is File => file instanceof File && file.size > 0 && file.name.trim().length > 0);
 
   if (files.length > intakeLimits.files) {
-    return { ok: false, error: `Attach up to ${intakeLimits.files} files.` };
+    return { ok: false, error: "files" };
   }
 
   return {
