@@ -137,8 +137,8 @@ export const archiveProjects = [
 ] as const;
 
 export const journeyStops = [
-  { id: "steel-hall", nav: words("Steel halls", "Hale metalice"), stage: words("Where we started", "Începuturile") },
-  { id: "tool-rack", nav: words("Tool rack", "Rastel"), stage: words("Inside the workshop", "În atelier") },
-  { id: "custom-tooling", nav: words("Tooling", "Scule"), stage: words("At the press brake", "La abkant") },
-  { id: "backgauges", nav: words("Backgauges", "Opritoare"), stage: words("In development today", "În dezvoltare acum") },
+  { id: "steel-hall", icon: "hall", nav: words("Steel halls", "Hale metalice"), stage: words("Where we started", "Începuturile") },
+  { id: "tool-rack", icon: "rack", nav: words("Tool rack", "Rastel"), stage: words("Inside the workshop", "În atelier") },
+  { id: "custom-tooling", icon: "tooling", nav: words("Tooling", "Scule"), stage: words("At the press brake", "La abkant") },
+  { id: "backgauges", icon: "gauge", nav: words("Backgauges", "Opritoare"), stage: words("In development today", "În dezvoltare acum") },
 ] as const;

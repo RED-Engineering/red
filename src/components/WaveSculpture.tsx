@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+const source = "/brand/contours-loop.webm?v=2";
+
 export function WaveSculpture() {
   const film = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -12,7 +14,7 @@ export function WaveSculpture() {
     function update() {
       if (!video) return;
       if (reduce.matches || !visible || document.hidden) { video.pause(); return; }
-      if (!video.getAttribute("src")) video.src = "/brand/contours-loop.webm";
+      if (video.getAttribute("src") !== source) video.src = source;
       void video.play().catch(() => {});
     }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });

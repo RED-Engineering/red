@@ -1,41 +1,30 @@
 import styles from "@/app/work/portfolio.module.css";
+import { StudioIcon, type StudioIconName } from "./StudioIcon";
 
-// The ribbon narrows into the same outside track used by the first chapter.
-function ribbon(t: number) {
-  return `M 1250 ${66 + t * 57}
-    C 1060 ${-11 + t * 53}, 965 ${215 + t * 30}, 797 ${146 + t * 42}
-    C ${640 - t * 27} ${80 + t * 38}, ${722 - t * 15} ${-24 + t * 27}, ${756 + t * 18} ${37 + t * 12}
-    C ${820 + t * 18} ${156 + t * 32}, 553 ${239 - t * 39}, 403 ${112 - t * 57}
-    S 154 ${31 + t * 29}, 99 ${106 + t * 14}
-    C 51 ${156 + t * 15}, ${30 + t * 6} 164, ${30 + t * 6} 220`;
-}
+const approach = "M 1040 42 H 858 C 796 42 792 94 730 94 H 503 C 451 94 437 63 385 63 H 141 C 79 63 30 86 30 150";
 
-const strands = Array.from({ length: 13 }, (_, index) => index);
-const colour = (i: number) => i === 6 ? "#fff0d6" : i % 4 === 0 ? "#ffb091" : i > 5 ? "#ff4854" : "#c91c40";
-
-function Traveller() {
-  return <g data-traveller="" className={styles.traveller}>
-    <circle r="9" fill="#b82743" stroke="#fff0d6" strokeWidth="1.5" />
-    <circle r="3.3" fill="#fff0d6" />
-  </g>;
-}
-
-export function RoadRibbon() {
-  return <svg className={styles.roadRibbon} data-road-intro="" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
-    {strands.map(i => <path key={i} d={ribbon(i/12)} fill="none" stroke={colour(i)} strokeWidth={i%4 === 0 ? 2.8 : 1.65} />)}
-    <path d={ribbon(.5)} data-intro-line="" pathLength="1" className={styles.introLight} />
-    <Traveller />
+export function IntroRoad() {
+  return <svg className={styles.introRoad} data-road-intro="" viewBox="0 0 1200 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <path d={approach} className={styles.introKeyline}/>
+    <path d={approach} className={styles.introBase}/>
+    <path d={approach} data-intro-line="" className={styles.introTrace} pathLength="1" strokeDasharray="1" strokeDashoffset="1"/>
+    <path d="M1040 24v10m0 16v10m8-18h12" className={styles.introTicks}/>
+    <circle cx="1040" cy="42" r="4.3" className={styles.introOrigin}/>
   </svg>;
 }
 
-export function ChapterRoad() {
+export function ChapterRoad({ icon }: { icon: StudioIconName }) {
   return <svg data-road="" className={styles.journeyRoad} aria-hidden="true" fill="none">
-    <g className={styles.roadUnderlay}>
-      {strands.map(i => <path key={i} data-strand={i} />)}
+    <path data-spine="" className={styles.roadGuide}/>
+    <path data-spine="" data-progress="" pathLength="1" strokeDasharray="1" strokeDashoffset="1" className={styles.roadInk}/>
+    <path data-branch="" className={styles.branchGuide}/>
+    <path data-branch="" data-progress="" pathLength="1" strokeDasharray="1" strokeDashoffset="1" className={styles.branchInk}/>
+    <g data-station="" className={styles.station}>
+      <circle r="5.1"/><circle r="1.7" className={styles.stationCore}/>
     </g>
-    <g className={styles.roadTrace} strokeDasharray="1 1" strokeDashoffset="1">
-      {strands.map(i => <path key={i} data-strand={i} pathLength="1" stroke={colour(i)} strokeWidth={i === 6 ? 2 : 2.4} />)}
+    <g data-dock-pin="" className={styles.dockPin}>
+      <rect x="-13" y="-13" width="26" height="26" rx="5"/>
+      <g transform="translate(-8,-8)"><StudioIcon name={icon} size={16}/></g>
     </g>
-    <Traveller />
   </svg>;
 }

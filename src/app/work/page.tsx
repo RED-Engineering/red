@@ -6,7 +6,8 @@ import { ProjectGrid } from "@/components/ProjectCard";
 import { RackViewer } from "@/components/RackViewer";
 import { WorkArchive } from "@/components/WorkArchive";
 import { WorkContents } from "@/components/WorkContents";
-import { ChapterRoad, RoadRibbon } from "@/components/WorkRoad";
+import { ChapterRoad, IntroRoad } from "@/components/WorkRoad";
+import { StudioIcon } from "@/components/StudioIcon";
 import { WorkImage } from "@/components/WorkImage";
 import { WorkSketches } from "@/components/WorkSketches";
 import { projects } from "@/content/projects";
@@ -32,7 +33,7 @@ async function RackProductLink({ locale }: { locale: Locale }) {
 
   return (
     <Link className={styles.productLink} href={`/products/${rack.handle}`}>
-      {copy.rackProduct[locale]} <span aria-hidden>↗</span>
+      {copy.rackProduct[locale]} <StudioIcon name="arrow" size={18}/>
     </Link>
   );
 }
@@ -47,7 +48,7 @@ export default async function WorkPage() {
           <h1>{copy.headline[0][locale]}<br /><em>{copy.headline[1][locale]}</em></h1>
           <p className={styles.intro}>{copy.intro[locale]}</p>
           <a className={styles.heroLink} href="#steel-hall">
-            {copy.hallLink[locale]} <span aria-hidden>↓</span>
+            {copy.hallLink[locale]} <StudioIcon name="down" size={17}/>
           </a>
         </div>
         <figure className={styles.cover}>
@@ -60,13 +61,13 @@ export default async function WorkPage() {
           />
           <figcaption>{copy.frameCaption[locale]}</figcaption>
         </figure>
-        <RoadRibbon />
+        <IntroRoad />
       </header>
 
       <WorkContents locale={locale} />
 
       <section id="steel-hall" className={`${styles.chapter} ${styles.hall}`} aria-labelledby="hall-title">
-        <ChapterRoad />
+        <ChapterRoad icon={journeyStops[0].icon} />
         <div className={styles.inner}>
           <div className={styles.sectionHeading}>
             <div><p className={styles.stage}>{journeyStops[0].stage[locale]}</p>
@@ -102,7 +103,7 @@ export default async function WorkPage() {
       </section>
 
       <section id="tool-rack" className={`${styles.chapter} ${styles.rack}`} aria-labelledby="rack-title">
-        <ChapterRoad />
+        <ChapterRoad icon={journeyStops[1].icon} />
         <div className={`${styles.inner} ${styles.rackLayout}`}>
           <div className={styles.rackHeading}>
             <p className={styles.stage}>{journeyStops[1].stage[locale]}</p>
@@ -121,7 +122,7 @@ export default async function WorkPage() {
       </section>
 
       <section id="custom-tooling" className={`${styles.chapter} ${styles.tooling}`} aria-labelledby="tooling-title">
-        <ChapterRoad />
+        <ChapterRoad icon={journeyStops[2].icon} />
         <div className={styles.inner}>
           <div className={styles.sectionHeading}>
             <div><p className={styles.stage}>{journeyStops[2].stage[locale]}</p>
@@ -144,7 +145,7 @@ export default async function WorkPage() {
       </section>
 
       <section id="backgauges" className={`${styles.chapter} ${styles.gauges}`} aria-labelledby="gauge-title">
-        <ChapterRoad />
+        <ChapterRoad icon={journeyStops[3].icon} />
         <div className={styles.inner}>
           <div className={styles.sectionHeading}>
             <div><p className={styles.stage}>{journeyStops[3].stage[locale]}</p>
@@ -167,7 +168,7 @@ export default async function WorkPage() {
       </section>
 
       <section id="cad-archive" data-road-end="" className={styles.archive} aria-labelledby="archive-title">
-        <ChapterRoad />
+        <ChapterRoad icon="archive" />
         <div className={styles.inner}>
           <div className={styles.sectionHeading}>
             <h2 id="archive-title">{copy.archiveTitle[locale]}</h2>
@@ -197,7 +198,7 @@ export default async function WorkPage() {
             <h2>{copy.contactTitle[locale]}</h2>
             <p>{copy.contactIntro[locale]}</p>
           </div>
-          <Link href="/contact">{copy.contactLink[locale]} <span aria-hidden>↗</span></Link>
+          <Link href="/contact">{copy.contactLink[locale]} <StudioIcon name="arrow" size={18}/></Link>
         </div>
       </section>
     </div>

@@ -1,4 +1,3 @@
-import { HeroStage } from "@/components/HeroStage";
 import { WaveSculpture } from "@/components/WaveSculpture";
 import { RedButton } from "@/components/RedButton";
 import { LineReveal, RiseIn } from "@/components/StoryType";
@@ -28,7 +27,10 @@ export async function Hero() {
           </RiseIn>
         </div>
 
-        <HeroStage><WaveSculpture /></HeroStage>
+        <div className="hero-stage" aria-hidden="true">
+          <div className="wave-orbit" />
+          <div className="hero-object"><WaveSculpture /></div>
+        </div>
       </div>
 
       <div className="process-band">

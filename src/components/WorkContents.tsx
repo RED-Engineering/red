@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { StudioIcon } from "./StudioIcon";
 import { measureRoad, unit } from "./work-road-motion";
 import { journeyStops, portfolio } from "@/content/work-portfolio";
 import type { Locale } from "@/i18n/messages";
@@ -8,11 +9,11 @@ import styles from "@/app/work/portfolio.module.css";
 
 const destinations = [
   ...journeyStops,
-  { id: "cad-archive", nav: portfolio.archiveTitle },
-];
+  { id: "cad-archive", icon: "archive", nav: portfolio.archiveTitle },
+] as const;
 
 export function WorkContents({ locale }: { locale: Locale }) {
-  const [active, setActive] = useState("");
+  const [active, setActive] = useState<string>(destinations[0].id);
   const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -25,23 +26,30 @@ export function WorkContents({ locale }: { locale: Locale }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const intro = root.querySelector<SVGSVGElement>("[data-road-intro]");
     const introLine = intro?.querySelector<SVGPathElement>("[data-intro-line]");
-    const introTip = intro?.querySelector<SVGGElement>("[data-traveller]");
-    const introLength = introLine?.getTotalLength() ?? 0;
     const sheets = Array.from(root.querySelectorAll<HTMLElement>("[data-cad-motion],[data-rack-motion]"));
     let chapters: { top: number; id: string; draw: ReturnType<typeof measureRoad> }[] = [];
     let media: { el: HTMLElement; top: number; height: number; last: number; rack: boolean }[] = [];
     let heroEnd = 1;
     let frame = 0;
     let dirty = true;
-    const measure = () => {
+    let displayedScroll = window.scrollY;
+    let lastTime = 0;
+    let lastActive = "";
+    const measure = (now: number) => {
       frame = 0;
       const scroll = window.scrollY, vh = window.innerHeight;
-      const reading = scroll + vh * .49;
+      const delta = scroll - displayedScroll;
+      const elapsed = lastTime ? Math.min(64,now-lastTime) : 16;
+      lastTime = now;
+      // Wheel detents arrive in bursts. Interpolate the ink only; native scrolling stays immediate.
+      if (dirty || reduce.matches || Math.abs(delta) > vh*.62 || Math.abs(delta) < .15) displayedScroll = scroll;
+      else displayedScroll += delta * (1-Math.exp(-elapsed/66));
+      const reading = displayedScroll + vh * .49;
       if (dirty) {
         dirty = false;
-        chapters = sections.map((section,index) => {
+        chapters = sections.map((section) => {
           const { top } = section.getBoundingClientRect();
-          return { top: top+scroll, id: section.id, draw: measureRoad(section,index) };
+          return { top: top+scroll, id: section.id, draw: measureRoad(section) };
         });
         media = sheets.map(el => {
           const rack = el.hasAttribute("data-rack-motion");
@@ -51,19 +59,14 @@ export function WorkContents({ locale }: { locale: Locale }) {
         });
         heroEnd = chapters[0]?.top ?? 1;
       }
-      let current = "";
+      let current: string = destinations[0].id;
       for (const chapter of chapters) {
-        if (reading >= chapter.top) current = chapter.id;
+        if (scroll + vh*.49 >= chapter.top) current = chapter.id;
         chapter.draw?.(reading-chapter.top,reduce.matches);
       }
-      if (introLine && introTip && intro) {
-        const p = unit(scroll/Math.max(1,heroEnd-vh*.49));
+      if (introLine) {
+        const p = reduce.matches ? 1 : unit(displayedScroll/Math.max(1,heroEnd-vh*.49));
         introLine.style.strokeDashoffset = String(1-p);
-        introTip.style.visibility = !reduce.matches && p<1 ? "visible" : "hidden";
-        if (p<1 && !reduce.matches) {
-          const tip = introLine.getPointAtLength(p*introLength);
-          introTip.setAttribute("transform",`translate(${tip.x} ${tip.y})`);
-        }
       }
       for (const item of media) {
         const span = Math.min(vh*.42,Math.max(item.height*.70,100));
@@ -83,7 +86,12 @@ export function WorkContents({ locale }: { locale: Locale }) {
           item.el.toggleAttribute("data-drawing",p<1);
         }
       }
-      setActive(current);
+      if (current !== lastActive) {
+        lastActive = current;
+        setActive(current);
+      }
+      if (displayedScroll !== scroll) frame = requestAnimationFrame(measure);
+      else lastTime = 0;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     const invalidate = () => { dirty = true; schedule(); };
@@ -115,11 +123,10 @@ export function WorkContents({ locale }: { locale: Locale }) {
   return (
     <nav ref={nav} className={styles.contents} aria-label={portfolio.contents[locale]}>
       <div>
-        {destinations.map(({ id, nav: label }, index) => (
+        {destinations.map(({ id, icon, nav: label }) => (
           <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>
-            <span className={styles.navMarker} aria-hidden="true" />
+            <StudioIcon name={icon} size={21}/>
             <span>{label[locale]}</span>
-            {index === destinations.length - 1 && <span className={styles.branchArrow} aria-hidden="true">↗</span>}
           </a>
         ))}
       </div>

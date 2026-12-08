@@ -2,6 +2,7 @@
 
 import Image, { type ImageProps } from "next/image";
 import { useRef, useState } from "react";
+import { StudioIcon } from "./StudioIcon";
 import { portfolio, type archiveProjects } from "@/content/work-portfolio";
 import type { Locale } from "@/i18n/messages";
 import styles from "@/app/work/portfolio.module.css";
@@ -43,7 +44,7 @@ export function WorkImage({ caption, locale, frameModel, drawing, description, a
           </i>
           <i className={styles.scanLine} />
         </i>}
-        <span aria-hidden>⤢</span>
+        <span aria-hidden><StudioIcon name="expand" size={17}/></span>
       </button>
       <dialog
         ref={dialog}
@@ -58,7 +59,7 @@ export function WorkImage({ caption, locale, frameModel, drawing, description, a
           <header>
             <p>{caption}</p>
             <button type="button" onClick={() => dialog.current?.close()}>
-              {portfolio.close[locale]} <span aria-hidden>×</span>
+              {portfolio.close[locale]} <StudioIcon name="close" size={15}/>
             </button>
           </header>
           {open && <Image {...image} alt={alt} className={tone} sizes="95vw" loading="eager" />}
