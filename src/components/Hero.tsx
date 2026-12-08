@@ -16,7 +16,7 @@ export async function Hero() {
             className="cover-title"
             text={`${t.hero.l1}\n${t.hero.l2}`}
           />
-          <RiseIn index={1}>
+          <RiseIn immediate>
             <p className="hero-lede">{t.hero.lede}</p>
             <div className="hero-actions">
               <RedButton href="/contact">{t.hero.primary}</RedButton>

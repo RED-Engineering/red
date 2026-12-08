@@ -27,7 +27,7 @@ export default function OpenGraphImage() {
           <span style={{ color: "#817D74", fontSize: 22, letterSpacing: 1, marginBottom: 18 }}>
             RED
           </span>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 68, letterSpacing: -2, lineHeight: 0.9 }}>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 68, letterSpacing: 1, lineHeight: 1.05 }}>
             <span>ENGINEERING</span>
             <span>THAT FEELS HUMAN</span>
           </div>

@@ -46,7 +46,7 @@ export function ProductViewer({
             )}
           </div>
         ) : (
-          <MediaFrame src={active} alt={title} tall />
+          <MediaFrame src={active} alt={images.find(image => image.url === active)?.alt || title} contain />
         )}
       </div>
 
@@ -56,6 +56,8 @@ export function ProductViewer({
             <button
               key={image.url}
               type="button"
+              aria-label={image.alt || title}
+              aria-pressed={mode === "image" && active === image.url}
               onClick={() => {
                 setMode("image");
                 setActive(image.url);

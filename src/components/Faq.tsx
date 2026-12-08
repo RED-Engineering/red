@@ -17,10 +17,11 @@ export function Faq() {
               type="button"
               className="flex min-h-14 w-full items-center justify-between gap-6 py-4 text-left"
               aria-expanded={expanded}
+              aria-controls={`faq-answer-${index}`}
               onClick={() => setOpen(expanded ? -1 : index)}
             >
               <span className="font-display text-lg font-semibold tracking-[0.03em] md:text-xl">
-                <span className="mr-4 text-red">{String(index + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true" className="mr-4 text-red">{String(index + 1).padStart(2, "0")}</span>
                 {item.q}
               </span>
               <span className="font-display text-2xl text-red" aria-hidden>
@@ -28,7 +29,9 @@ export function Faq() {
               </span>
             </button>
             <div
-              className={`grid transition-[grid-template-rows] duration-300 ${
+              id={`faq-answer-${index}`}
+              aria-hidden={!expanded}
+              className={`grid motion-reduce:transition-none transition-[grid-template-rows] duration-300 ${
                 expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
               }`}
             >

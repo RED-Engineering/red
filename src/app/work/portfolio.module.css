@@ -12,11 +12,11 @@
 }
 .inner { width: min(calc(100% - var(--gutter) * 2), 87rem); margin-inline: auto; }
 .portfolio :is(section,details)[id] { scroll-margin-top: calc(var(--mast) + var(--nav-height) + .25rem); }
-.portfolio h1,.portfolio h2 { margin: 0; font-family: var(--font-barlow-condensed), Impact, sans-serif; font-weight: 800; line-height: .92; letter-spacing: -.037em; }
+.portfolio h1,.portfolio h2 { margin: 0; font-family: var(--font-barlow-condensed), Impact, sans-serif; font-weight: 800; line-height: .98; letter-spacing: 0; }
 .portfolio p { text-wrap: pretty; }
 .hero {
   position: relative; isolation: isolate; overflow: hidden; color: var(--paper);
-  background: radial-gradient(ellipse at 30% 105%,#481622,transparent 58%),#181215;
+  background: #20171b;
   display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
   padding-top: var(--studio-base-mast);
 }
@@ -107,7 +107,7 @@
 .toolingGallery figure { display: grid; grid-template-rows: 1fr auto; }
 .toolingGallery .enlarge { display: grid; place-items: center; background: #fff; padding: clamp(.65rem,1.2vw,1.2rem); }
 .toolingGallery .enlarge > img { height: clamp(16rem,32vw,29rem); object-fit: contain; }
-.gauges { --stage-bg: #351c28; --road-ink: #c36c79; --road-bright: #ffa595; background: radial-gradient(at 80% 6%,#4c2635,#2b1922 70%); color: var(--paper); }
+.gauges { --stage-bg: #351c28; --road-ink: #c36c79; --road-bright: #ffa595; background: var(--stage-bg); color: var(--paper); }
 .gaugeGallery { align-items: end; grid-template-columns: minmax(0,1.65fr) minmax(0,.8fr); }
 .gaugeGallery .enlarge > img { aspect-ratio: 1.62; object-fit: cover; }
 .gaugeGallery figure:last-child .enlarge > img { aspect-ratio: 1.22; object-fit: cover; }
@@ -431,8 +431,8 @@
 .inkSheet, .scanLine, .pressLayers { position: absolute; inset: 0; overflow: hidden; }
 .inkSheet {
   background-color: #30232c;
-  background-image: linear-gradient(90deg,#d89a8d19 1px,transparent 1px),linear-gradient(#d89a8d19 1px,transparent 1px),radial-gradient(ellipse at 68% 24%,#54303b,transparent 70%);
-  background-size: 24px 24px,24px 24px,100% 100%;
+  background-image: linear-gradient(90deg,#d89a8d19 1px,transparent 1px),linear-gradient(#d89a8d19 1px,transparent 1px);
+  background-size: 24px 24px,24px 24px;
   mask-image: linear-gradient(100deg, transparent calc(var(--scan) - .1%), #000 calc(var(--scan) + .1%));
 }
 .cadInk, .punch, .die {

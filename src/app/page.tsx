@@ -55,7 +55,7 @@ export default async function HomePage() {
       <ProjectRun />
       <WaysToWork />
 
-      <section id="shop" className="story-chapter surface-light material-noise py-20 md:py-28">
+      <section id="shop" className="story-chapter surface-light py-20 md:py-28">
         <div className="shell">
           <LineReveal as="h2" className="shop-emboss" text={t.home.shopTitle} />
           <p className="mx-auto mt-5 max-w-lg text-center text-lg leading-8 text-mist">{t.home.shopLede}</p>
@@ -63,7 +63,7 @@ export default async function HomePage() {
             <RedButton href="/products">{t.home.openShop}</RedButton>
           </div>
           {featured ? (
-            <div className="mx-auto mt-12 max-w-xl">
+            <div className="mx-auto mt-10 max-w-3xl">
               <ProductCard product={featured} />
             </div>
           ) : null}

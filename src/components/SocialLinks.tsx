@@ -18,7 +18,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
             target="_blank"
             rel="noreferrer"
             aria-label={item.label}
-            className={`group inline-flex h-12 items-center gap-2.5 rounded-[8px] border border-paper/15 bg-paper/[0.04] px-3 text-paper transition-[transform,background-color,border-color,box-shadow,color] ${ease} hover:-translate-y-1 hover:border-red hover:bg-red hover:text-warm-white hover:shadow-[0_14px_34px_rgba(255,49,49,0.28)]`}
+            className={`group inline-flex h-12 items-center gap-2.5 rounded-[8px] border border-paper/15 bg-paper/[0.04] px-3 text-paper transition-[transform,background-color,border-color,color] ${ease} hover:-translate-y-1 hover:border-red hover:bg-red hover:text-ink`}
           >
             <item.icon />
             <span className="font-mono text-[10px] tracking-[0.16em] uppercase">{item.label}</span>

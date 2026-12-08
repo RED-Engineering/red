@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { rackHandle } from "@/content/free-products";
 import { projects } from "@/content/projects";
 import { site } from "@/lib/site";
 
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/work",
     "/products",
+    `/products/${rackHandle}`,
     "/engineering",
     "/about",
     "/contact",

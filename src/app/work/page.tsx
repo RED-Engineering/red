@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ProjectGrid } from "@/components/ProjectCard";
 import { RackViewer } from "@/components/RackViewer";
 import { WorkArchive } from "@/components/WorkArchive";
@@ -12,9 +11,8 @@ import { WorkImage } from "@/components/WorkImage";
 import { WorkSketches } from "@/components/WorkSketches";
 import { projects } from "@/content/projects";
 import { journeyStops, portfolio as copy } from "@/content/work-portfolio";
-import type { Locale } from "@/i18n/messages";
 import { getDict, getLocale } from "@/i18n/server";
-import { getProduct } from "@/lib/catalog";
+import { rackHandle } from "@/content/free-products";
 import styles from "./portfolio.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,18 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: copy.intro[locale],
     alternates: { canonical: "/work" },
   };
-}
-
-async function RackProductLink({ locale }: { locale: Locale }) {
-  const rack = await getProduct("digital-product");
-  if (rack?.shopifyProductId !== "gid://shopify/Product/12326350160136") return null;
-  if (!rack.options.some((option) => option.available && option.fulfillment === "DIGITAL")) return null;
-
-  return (
-    <Link className={styles.productLink} href={`/products/${rack.handle}`}>
-      {copy.rackProduct[locale]} <StudioIcon name="arrow" size={18}/>
-    </Link>
-  );
 }
 
 export default async function WorkPage() {
@@ -112,7 +98,9 @@ export default async function WorkPage() {
           <div data-road-dock="" className={styles.rackStage}><RackViewer /></div>
           <div className={styles.rackNote}>
             <p>{copy.rackLead[locale]}</p>
-            <Suspense fallback={null}><RackProductLink locale={locale} /></Suspense>
+            <Link className={styles.productLink} href={`/products/${rackHandle}`}>
+              {copy.rackProduct[locale]} <StudioIcon name="down" size={18}/>
+            </Link>
             <figure>
               <Image src="/work/tool-rack/shelf-detail.webp" alt={copy.rackDetailAlt[locale]} width={531} height={624} sizes="150px" />
               <figcaption>{copy.rackDetail[locale]}</figcaption>

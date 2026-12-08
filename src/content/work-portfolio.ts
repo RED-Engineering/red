@@ -16,7 +16,7 @@ export const portfolio = {
   hallTitle: words("Our first steel halls", "Primele noastre hale"),
   hallLead: words(
     "Before a column went up on site, we had to know how the frame would carry its loads. Structural calculations informed the design. In CAD, we worked out where the beams met, how the plates bolted together and where the door would fit. Then we saw those details come together at full scale.",
-    "Înainte să ridicăm primul stâlp, trebuia să știm cum preia structura încărcările. Am pornit de la calculul de rezistență. În CAD am stabilit cum se întâlnesc grinzile, cum se prind plăcile cu șuruburi și cât loc lăsăm pentru ușă. Pe șantier am văzut toate aceste detalii puse în operă.",
+    "Înainte să ridicăm primul stâlp, trebuia să știm cum preia structura încărcările. Am pornit de la calculul de rezistență. În CAD am stabilit cum se întâlnesc grinzile, cum se prind plăcile cu șuruburi și cât loc lăsăm pentru ușă. La montaj am văzut cum se potrivesc piesele la scară reală.",
   ),
   frameCaption: words("Steel hall · Frame erection", "Hală metalică · Montajul structurii"),
   frameAlt: words(
@@ -41,7 +41,7 @@ export const portfolio = {
   ),
   rackDetail: words("Folded shelf corner", "Colțul îndoit al raftului"),
   rackDetailAlt: words("CAD detail of the folded shelf with a square opening in its corner tab.", "Detaliu CAD al raftului îndoit, cu un decupaj pătrat în urechea din colț."),
-  rackProduct: words("Get the rack CAD file", "Vezi fișierul CAD al rastelului"),
+  rackProduct: words("Download the free rack files", "Descarcă gratuit fișierele rastelului"),
   toolingTitle: words("Making the tools themselves", "Am început să facem și sculele"),
   toolingLead: words(
     "Next we began making our own punches and dies. In the first drawing, follow the orange strip from flat sheet to a curved channel. The second tool forms a narrower folded profile.",
@@ -54,13 +54,13 @@ export const portfolio = {
   gaugeTitle: words("Now, custom backgauges", "Astăzi, opritoare la comandă"),
   gaugeLead: words(
     "The tool gives the bend its shape. The backgauge sets its position. That’s what we’re developing now. Behind the tooling, the sheet meets the gauge fingers. We’re working out their shape and how they fit inside the press.",
-    "Scula dă forma îndoiturii. Opritorul stabilește unde se face ea. La asta lucrăm acum. În spatele sculelor, tabla se sprijină pe degetele opritorului. Proiectăm forma lor și modul în care se montează în presă.",
+    "Scula dă forma îndoiturii. Opritorul poziționează tabla pentru fiecare îndoitură. La el lucrăm acum. În spatele sculelor, tabla se sprijină pe degetele opritorului. Proiectăm forma lor și modul în care se montează în presă.",
   ),
   gaugeWide: words("Backgauge inside the press", "Opritorul montat în modelul presei"),
   gaugeWideAlt: words("CAD assembly of the press brake with two backgauge fingers behind the tooling.", "Ansamblu CAD al presei, cu două degete de oprire în spatele sculelor."),
   gaugeDetail: words("The sheet stop, up close", "Detaliul opritorului de tablă"),
   gaugeDetailAlt: words("Close-up in CAD of the backgauge finger where the edge of the sheet registers.", "Detaliu CAD al degetului de oprire pe care se așază muchia tablei."),
-  archiveTitle: words("Side projects", "Proiecte în paralel"),
+  archiveTitle: words("Side projects", "Alte proiecte"),
   archiveIntro: words(
     "Along the way we’ve also made room for a go-kart body, a portable grill and a few other ideas of our own.",
     "Pe parcurs am făcut loc și altor idei de-ale noastre, de la caroseria unui kart la un grătar portabil.",

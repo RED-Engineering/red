@@ -1,101 +1,34 @@
-import type { RedProduct, ShopImage } from "@/content/types";
+import type { RedProduct } from "@/content/types";
+import type { Locale } from "@/i18n/messages";
 
-export type FreeProductEntry = {
-  handle: string;
-  productCode: string;
-  title: string;
-  short: string;
-  description: string;
-  included?: string[];
-  material?: string;
-  process?: string;
-  dimensions?: string;
-  revision?: string;
-  year?: string;
-  images: ShopImage[];
-  glb?: string;
-  downloadName: string;
-  downloadPath: string;
-  downloadUrl?: string;
-  /** Shopify handle for the paid physical version. Defaults to `handle`. */
-  shopifyHandle?: string;
+export const rackHandle = "press-brake-tool-rack";
+
+const rackCopy = {
+  en: {
+    title: "RED Punch & Die Rack",
+    short: "A workshop rack that keeps press-brake punches and dies together by the machine.",
+    included: ["STEP assembly for CAD software", "GLB model for a 3D viewer"],
+    assembled: "Assembled RED press-brake tooling rack",
+    exploded: "Exploded view of the rack frame and tool shelves",
+  },
+  ro: {
+    title: "Rastel RED pentru poansoane și matrițe",
+    short: "Un rastel pentru atelier în care poți păstra poansoanele și matrițele lângă abkant.",
+    included: ["Ansamblu STEP pentru programe CAD", "Model GLB pentru vizualizare 3D"],
+    assembled: "Rastelul RED pentru scule de abkant, asamblat",
+    exploded: "Vedere explodată a cadrului și a rafturilor pentru scule",
+  },
 };
 
-const entries: FreeProductEntry[] = [
-  // {
-  //   handle: "example-bracket",
-  //   shopifyHandle: "example-bracket",
-  //   productCode: "FREE / 01",
-  //   title: "EXAMPLE BRACKET",
-  //   short: "A free CAD file, with a manufactured part on Shopify.",
-  //   description: "Download the file here. Buy the physical part through Shopify.",
-  //   images: [
-  //     { url: "/shop/free/example-bracket/01.jpg", alt: "Example bracket", width: 1600, height: 1200 },
-  //   ],
-  //   glb: "/shop/free/example-bracket/preview.glb",
-  //   downloadName: "example-bracket.zip",
-  //   downloadPath: "example-bracket/package.zip",
-  // },
-];
-
-export function getFreeProductEntries() {
-  return entries;
-}
-
-export function toFreeProduct(entry: FreeProductEntry): RedProduct {
-  const image = entry.images[0];
+export function getFreeProduct(handle: string, locale: Locale = "ro"): RedProduct | null {
+  if (handle !== rackHandle) return null;
+  const copy = rackCopy[locale];
+  const images = [
+    { url: "/work/tool-rack/assembled.webp", alt: copy.assembled, width: 1170, height: 900 },
+    { url: "/work/tool-rack/exploded.webp", alt: copy.exploded, width: 1170, height: 900 },
+  ];
   return {
-    handle: entry.handle,
-    productCode: entry.productCode,
-    title: entry.title,
-    short: entry.short,
-    description: entry.description,
-    included: entry.included ?? [],
-    processNotes: "",
-    revision: entry.revision ?? "",
-    revisionUpdated: "",
-    year: entry.year ?? "",
-    material: entry.material ?? "",
-    process: entry.process ?? "",
-    dimensions: entry.dimensions ?? "",
-    weight: "",
-    category: "OBJECT",
-    type: "FREE",
-    source: "red",
-    available: true,
-    options: [
-      {
-        label: "FREE FILE",
-        price: 0,
-        fulfillment: "FREE",
-        available: true,
-      },
-    ],
-    relatedProductHandles: [],
-    image,
-    images: entry.images,
-    glb: entry.glb,
-    downloadName: entry.downloadName,
-    downloadPath: entry.downloadPath,
-    downloadUrl: entry.downloadUrl,
-    currencyCode: "RON",
+    handle, title: copy.title, short: copy.short, included: copy.included, images, image: images[0],
+    downloadName: "RED-Punch-and-Die-Rack.zip", downloadPath: `${rackHandle}/package.zip`,
   };
-}
-
-export function getFreeProducts(): RedProduct[] {
-  return entries.map(toFreeProduct);
-}
-
-export function getFreeProduct(handle: string) {
-  const entry = entries.find(
-    (item) => item.handle === handle || item.shopifyHandle === handle,
-  );
-  return entry ? toFreeProduct(entry) : null;
-}
-
-export function shopifyHandleForFree(handle: string) {
-  const entry = entries.find(
-    (item) => item.handle === handle || item.shopifyHandle === handle,
-  );
-  return entry?.shopifyHandle ?? entry?.handle;
 }

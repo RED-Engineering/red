@@ -24,7 +24,7 @@ export default async function AboutPage() {
           {t.about.notes.map((item) => (
             <li key={item.n} className="grid gap-3 border-b border-paper/10 py-7 md:grid-cols-12 md:gap-8">
               <p className="font-display text-lg font-bold text-red md:col-span-2">{item.n}</p>
-              <h2 className="text-3xl tracking-[-0.03em] md:col-span-4">{item.title}</h2>
+              <h2 className="text-3xl md:col-span-4">{item.title}</h2>
               <p className="text-[15px] leading-7 text-mist md:col-span-6">{item.body}</p>
             </li>
           ))}

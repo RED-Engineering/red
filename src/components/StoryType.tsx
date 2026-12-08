@@ -1,97 +1,59 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-const spring = { type: "spring" as const, stiffness: 340, damping: 28, mass: 0.62 };
+function useReveal<T extends HTMLElement>(immediate = false) {
+  const ref = useRef<T>(null);
+  const [entered, setEntered] = useState(immediate);
+  useEffect(() => {
+    const node = ref.current;
+    if (immediate || !node || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setEntered(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [immediate]);
+  return { ref, entered };
+}
 
-export function LineReveal({
-  as: Tag = "h2",
-  text,
-  className,
-  immediate = false,
-}: {
+export function LineReveal({ as: Tag = "h2", text, className, immediate = false }: {
   as?: "h1" | "h2";
   text: string;
   className?: string;
   immediate?: boolean;
 }) {
-  const reduce = useReducedMotion() === true;
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [play, setPlay] = useState(immediate || reduce);
-  const lines = text.split("\n");
-
-  useEffect(() => {
-    if (immediate || reduce) return;
-    const node = ref.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setPlay(true); observer.disconnect(); }
-    }, { rootMargin: "0px 0px -5%" });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [immediate, reduce]);
-
-  if (reduce) {
-    return (
-      <Tag className={className} aria-label={text.replaceAll("\n", " ")}>
-        {lines.map((line, index) => (
-          <span key={`${line}-${index}`} className="block">
-            {line}
-          </span>
-        ))}
-      </Tag>
-    );
-  }
-
+  const { ref, entered } = useReveal<HTMLHeadingElement>(immediate);
+  let count = 0;
   return (
-    <Tag ref={ref} className={className} aria-label={text.replaceAll("\n", " ")}>
-      {lines.map((line, lineIndex) => {
-        const words = line.split(" ").filter(Boolean);
-        const precedingWords = lines.slice(0, lineIndex).reduce((count, item) => count + item.split(" ").filter(Boolean).length, 0);
-        return (
-          <span key={line} className="block">
-            {words.map((word, index) => {
-              const delay = (precedingWords + index) * 0.042;
-              return (
-                <span key={`${line}-${word}-${delay}`} className="line-clip">
-                  <motion.span
-                    className="block"
-                    initial={{ y: "120%" }}
-                    animate={{ y: play ? "0%" : "120%" }}
-                    transition={{ ...spring, delay: play ? delay : 0 }}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              );
-            })}
-          </span>
-        );
-      })}
+    <Tag ref={ref} className={className} data-entered={entered || undefined} aria-label={text.replaceAll("\n", " ")}>
+      {text.split("\n").map((line) => (
+        <span key={line} className="block">
+          {line.split(" ").filter(Boolean).map((word, index) => {
+            const delay = Math.min(count++, 6) * 32;
+            return (
+              <Fragment key={index}>
+                {index > 0 && " "}
+                <span className="line-clip"><span className="word-reveal" style={{ "--delay": delay + "ms" } as CSSProperties}>{word}</span></span>
+              </Fragment>
+            );
+          })}
+        </span>
+      ))}
     </Tag>
   );
 }
 
-export function RiseIn({
-  children,
-  className,
-  index = 0,
-}: {
-  children: React.ReactNode;
+export function RiseIn({ children, className = "", index = 0, immediate = false }: {
+  children: ReactNode;
   className?: string;
   index?: number;
+  immediate?: boolean;
 }) {
-  const reduce = useReducedMotion() === true;
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 36, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.35 }}
-      transition={{ ...spring, delay: reduce ? 0 : index * 0.06 }}
-    >
-      {children}
-    </motion.div>
-  );
+  const { ref, entered } = useReveal<HTMLDivElement>(immediate);
+  return <div ref={ref} className={`rise-in ${className}`} data-entered={entered || undefined}
+    style={{ "--delay": Math.min(index, 4) * 35 + "ms" } as CSSProperties}>{children}</div>;
 }

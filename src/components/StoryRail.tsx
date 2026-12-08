@@ -1,26 +1,14 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
-import { useStoryMotion, type StoryTone } from "@/components/StoryMotion";
 
 const ids = ["intro", "work", "bring", "process", "engage", "shop", "questions", "close"] as const;
-const tones: StoryTone[] = ["ink", "ink", "red", "ink", "ink", "ivory", "ink", "red"];
-
-const coverEase = [0.76, 0, 0.24, 1] as const;
-
-function jumpTo(node: HTMLElement) {
-  const root = document.documentElement;
-  const previous = root.style.scrollBehavior;
-  root.style.scrollBehavior = "auto";
-  node.scrollIntoView({ block: "start" });
-  root.style.scrollBehavior = previous;
-}
+const tones = ["ink", "ink", "red", "ink", "ink", "ivory", "ink", "red"];
 
 export function StoryRail() {
   const { t } = useI18n();
-  const { setTone, pulse } = useStoryMotion();
   const reduce = useReducedMotion() === true;
   const labels = [
     t.story.intro,
@@ -33,18 +21,10 @@ export function StoryRail() {
     t.home.closeTitle,
   ];
   const [active, setActive] = useState(0);
-  const [cover, setCover] = useState<{ key: number; dir: 1 | -1; tone: StoryTone } | null>(null);
   const activeRef = useRef(0);
-  const lock = useRef(false);
-  const timers = useRef<number[]>([]);
   useEffect(() => {
     activeRef.current = active;
   }, [active]);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach((timer) => window.clearTimeout(timer));
-  }, []);
 
   useEffect(() => {
     const nodes = ids
@@ -66,50 +46,22 @@ export function StoryRail() {
     return () => observer.disconnect();
   }, []);
 
-  const seen = useRef(false);
-  useEffect(() => {
-    setTone(tones[active] ?? "ink");
-    if (!seen.current) {
-      seen.current = true;
-      return;
-    }
-    pulse();
-  }, [active, pulse, setTone]);
-
   const go = useCallback(
     (index: number) => {
-      const current = activeRef.current;
       const next = Math.min(ids.length - 1, Math.max(0, index));
-      if (next === current || lock.current) return;
-      const node = document.getElementById(ids[next]);
-      if (!node) return;
-      if (reduce) {
-        jumpTo(node);
-        return;
-      }
-      const dir: 1 | -1 = next > current ? 1 : -1;
-      lock.current = true;
-      timers.current.length = 0;
-      setCover({ key: Date.now(), dir, tone: tones[next] ?? "ink" });
-      timers.current.push(
-        window.setTimeout(() => {
-          jumpTo(node);
-        }, 400),
-      );
-      timers.current.push(window.setTimeout(() => setCover(null), 500));
-      timers.current.push(
-        window.setTimeout(() => {
-          lock.current = false;
-        }, 980),
-      );
+      document.getElementById(ids[next])?.scrollIntoView({
+        block: "start",
+        behavior: reduce ? "instant" : "smooth",
+      });
     },
     [reduce],
   );
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
       const target = event.target;
-      if (target instanceof Element && target.closest("input, textarea, select, button, a, canvas, dialog")) return;
+      if (target instanceof Element && target.closest("[contenteditable], input, textarea, select, button, a, canvas, dialog")) return;
       if (event.key === "ArrowRight") go(activeRef.current + 1);
       if (event.key === "ArrowLeft") go(activeRef.current - 1);
     };
@@ -122,7 +74,8 @@ export function StoryRail() {
     let startY = 0;
     let tracking = false;
     const down = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") return;
+      tracking = false;
+      if (!event.isPrimary || event.pointerType === "mouse") return;
       const target = event.target;
       if (target instanceof Element && target.closest("a, button, input, textarea, select, label, canvas, dialog")) return;
       startX = event.clientX;
@@ -137,9 +90,12 @@ export function StoryRail() {
       if (Math.abs(dx) < 78 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
       go(activeRef.current + (dx < 0 ? 1 : -1));
     };
+    const cancel = () => { tracking = false; };
+    window.addEventListener("pointercancel", cancel);
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
     return () => {
+      window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
     };
@@ -148,42 +104,27 @@ export function StoryRail() {
   const tone = tones[active] ?? "ink";
 
   return (
-    <>
-      <div className="story-rail" data-tone={tone} aria-label={t.story.rail}>
-        <div className="story-rail-bars">
-          {ids.map((id, index) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={active === index ? "true" : undefined}
-              aria-label={labels[index]}
-              onClick={() => go(index)}
-              className={active === index ? "is-on" : active > index ? "is-done" : undefined}
-            />
-          ))}
-        </div>
-        <div className="story-rail-move" data-tone={tone}>
-          <button type="button" onClick={() => go(active - 1)} disabled={active === 0}>
-            {t.story.back}
-          </button>
-          <button type="button" onClick={() => go(active + 1)} disabled={active === ids.length - 1}>
-            {t.story.next}
-          </button>
-        </div>
-      </div>
-      <AnimatePresence>
-        {cover ? (
-          <motion.div
-            key={cover.key}
-            aria-hidden
-            className={`story-cover tone-${cover.tone}`}
-            initial={{ x: cover.dir === 1 ? "108%" : "-108%", scale: 0.96 }}
-            animate={{ x: "0%", scale: 1 }}
-            exit={{ x: cover.dir === 1 ? "-108%" : "108%", scale: 0.98 }}
-            transition={{ duration: 0.42, ease: coverEase }}
+    <nav className="story-rail" data-tone={tone} aria-label={t.story.rail}>
+      <div className="story-rail-bars">
+        {ids.map((id, index) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={active === index ? "true" : undefined}
+            aria-label={labels[index]}
+            onClick={() => go(index)}
+            className={active === index ? "is-on" : active > index ? "is-done" : undefined}
           />
-        ) : null}
-      </AnimatePresence>
-    </>
+        ))}
+      </div>
+      <div className="story-rail-move" data-tone={tone}>
+        <button type="button" onClick={() => go(active - 1)} disabled={active === 0}>
+          {t.story.back}
+        </button>
+        <button type="button" onClick={() => go(active + 1)} disabled={active === ids.length - 1}>
+          {t.story.next}
+        </button>
+      </div>
+    </nav>
   );
 }

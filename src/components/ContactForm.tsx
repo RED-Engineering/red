@@ -12,10 +12,10 @@ const ease = [0.45, 0.05, 0.2, 1] as const;
 const materialIds = ["steel", "aluminium", "polymer", "brass", "other"] as const;
 
 const fieldClass =
-  "h-11 w-full rounded-[2px] border border-paper/22 bg-ink/35 px-3 text-[15px] leading-none text-paper outline-none transition-[border-color,background-color] duration-500 ease-[cubic-bezier(0.45,0.05,0.2,1)] placeholder:text-mute focus:border-red focus:bg-ink/55";
+  "h-11 w-full rounded-[2px] border border-paper/22 bg-ink/35 px-3 text-[15px] leading-none text-paper outline-none transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.45,0.05,0.2,1)] placeholder:text-mute focus:border-red focus:bg-ink/55";
 
 function choiceClass(selected: boolean) {
-  return `rounded-[2px] border px-3 py-2.5 transition-[border-color,background-color,color] duration-500 ease-[cubic-bezier(0.45,0.05,0.2,1)] ${
+  return `rounded-[2px] border px-3 py-2.5 transition-[border-color,background-color,color] duration-200 ease-[cubic-bezier(0.45,0.05,0.2,1)] ${
     selected
       ? "border-red bg-red/15 text-paper"
       : "border-paper/20 bg-ink/25 text-mist hover:border-paper/45 hover:text-paper"
@@ -122,12 +122,8 @@ export function ContactForm() {
   }
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0 : 0.9, ease }}
-    >
-      <AnimatePresence mode="wait">
+    <div>
+      <AnimatePresence mode="wait" initial={false}>
         {status === "ok" ? (
           <motion.section
             key="received"
@@ -293,7 +289,7 @@ export function ContactForm() {
               </Block>
 
               <Block label={t.form.files}>
-                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-[2px] border border-dashed border-paper/30 px-4 py-3.5 transition-colors duration-500 hover:border-red">
+                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-[2px] border border-dashed border-paper/30 px-4 py-3.5 transition-colors duration-200 hover:border-red">
                   <span>
                     <span className="tech text-paper">{t.form.addFiles}</span>
                     <span className="mt-1 block font-mono text-[10px] tracking-[0.08em] text-mute">
@@ -359,7 +355,7 @@ export function ContactForm() {
           </motion.form>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 

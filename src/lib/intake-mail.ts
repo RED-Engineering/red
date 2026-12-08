@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { site } from "@/lib/site";
 import { intakeSheet, type Intake, typeLabel } from "@/lib/intake";
 
@@ -21,38 +22,38 @@ async function sendResend(intake: Intake): Promise<SendResult> {
 }
 
 async function sendResendTo(intake: Intake, inbox: string): Promise<SendResult> {
-  const from = process.env.RESEND_FROM || "RED <onboarding@resend.dev>";
+  const ok = await postStudioMail(inbox, {
+    reply_to: intake.email,
+    subject: `RED intake ${intake.reference} — ${intake.name}`,
+    text: intakeSheet(intake),
+    ...(intake.files.length > 0 && { attachments: intake.files.map(file => ({ filename: file.name, content: file.bytes.toString("base64") })) }),
+  });
+  return ok ? { ok: true } : { ok: false, error: "The studio inbox did not accept this sheet." };
+}
+
+async function postStudioMail(inbox: string, message: { subject: string; text: string; reply_to?: string; attachments?: { filename: string; content: string }[] }, idempotencyKey?: string) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
+      ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
     },
-    body: JSON.stringify({
-      from,
-      to: [inbox],
-      reply_to: intake.email,
-      subject: `RED intake ${intake.reference} — ${intake.name}`,
-      text: intakeSheet(intake),
-      ...(intake.files.length
-        ? {
-            attachments: intake.files.map((file) => ({
-              filename: file.name,
-              content: file.bytes.toString("base64"),
-            })),
-          }
-        : {}),
-    }),
+    body: JSON.stringify({ from: process.env.RESEND_FROM || "RED <onboarding@resend.dev>", to: [inbox], ...message }),
     signal: AbortSignal.timeout(15000),
   });
+  return response.ok;
+}
 
-  if (!response.ok) {
-    const detail = await response.text();
-    console.error("RED intake mail refused", inbox, response.status, detail.slice(0, 300));
-    return { ok: false, error: "The studio inbox did not accept this sheet." };
-  }
-
-  return { ok: true };
+export async function collectDownloadEmail(email: string, handle: string) {
+  const results = await Promise.allSettled(intakeInboxes().map(inbox => {
+    const key = createHash("sha256").update(JSON.stringify([handle,email,inbox])).digest("hex");
+    return postStudioMail(inbox, {
+      subject: "RED CAD download — " + handle,
+      text: `File: ${handle}\nEmail: ${email}`,
+    }, "cad-download-" + key);
+  }));
+  if (!results.some(result=>result.status === "fulfilled" && result.value)) throw new Error("Download email collection failed");
 }
 
 async function sendFormSubmit(intake: Intake): Promise<SendResult> {
@@ -81,7 +82,7 @@ async function sendFormSubmit(intake: Intake): Promise<SendResult> {
   const sent = await postFormSubmit(payload);
   if (sent.ok || intake.files.length === 0) return sent;
 
-  for (const file of intake.files) payload.delete("attachment");
+  payload.delete("attachment");
   payload.set("files", `${payload.get("files")} — not attached`);
   const retry = await postFormSubmit(payload);
   return retry.ok ? retry : sent;

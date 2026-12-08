@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const source = "/brand/contours-loop.webm?v=2";
+const source = "/brand/contours-loop.webm?v=3";
 
 export function WaveSculpture() {
   const film = useRef<HTMLVideoElement>(null);
@@ -28,6 +28,6 @@ export function WaveSculpture() {
       video.pause();
     };
   }, []);
-  return <video ref={film} className="contour-film" poster="/brand/contours-still.webp"
+  return <video ref={film} className="contour-film" poster="/brand/contours-still.webp?v=3"
     width="808" height="650" playsInline muted loop preload="none" aria-hidden="true" tabIndex={-1}/>;
 }
