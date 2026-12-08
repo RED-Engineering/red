@@ -32,10 +32,11 @@ export function ShopCatalog({ products }: { products: RedProduct[] }) {
 
   return (
     <>
-      <div className="text-center">
+      <div className="shop-heading">
         <h1 className="display">{t.shop.title}</h1>
-        <p className="mx-auto mt-6 max-w-lg text-lg leading-8 text-mist">{t.shop.lede}</p>
-        <label className="mx-auto mt-10 block max-w-md">
+        <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{t.shop.lede}</p>
+        <label className="shop-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
           <span className="sr-only">{t.shop.search}</span>
           <input
             type="search"
@@ -44,13 +45,13 @@ export function ShopCatalog({ products }: { products: RedProduct[] }) {
             placeholder={t.shop.placeholder}
             autoComplete="off"
             spellCheck={false}
-            className="w-full border-0 border-b border-paper/20 bg-transparent py-3 text-center font-display text-2xl font-bold tracking-[0.08em] text-paper outline-none placeholder:text-mist/45 focus:border-red"
+            className="min-w-0 w-full bg-transparent py-3.5 text-base text-paper outline-none placeholder:text-mist"
           />
         </label>
       </div>
 
       {visible.length === 0 ? (
-        <p className="mt-16 text-center text-lg leading-8 text-mist">
+        <p className="mt-16 text-lg leading-8 text-mist">
           {products.length === 0 ? (
             t.shop.empty
           ) : (

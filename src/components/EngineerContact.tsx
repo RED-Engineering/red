@@ -15,7 +15,7 @@ const action =
 export async function EngineerContact() {
   const { t } = await getDict();
   return (
-    <aside className="glass-media rounded-[8px] p-6 md:p-8">
+    <aside className="contact-card glass-media rounded-[8px] p-6 md:p-8">
       <div className="grid grid-cols-[1fr_minmax(6.75rem,40%)] items-center gap-5 md:gap-7">
         <div className="min-w-0">
           <p className="tech text-red">{t.contact.contact}</p>

@@ -9,6 +9,7 @@ import { WitnessWipe } from "@/components/WitnessWipe";
 import { getDict } from "@/i18n/server";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./covers.css";
 
 const barlow = Barlow({
   variable: "--font-barlow",
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexMono.variable} ${oswald.variable} h-full antialiased`}
     >

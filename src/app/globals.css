@@ -8,8 +8,8 @@
   --warm-graphite: #2b2925;
   --ivory: #f1eee6;
   --warm-white: #faf8f2;
-  --stone: #b8b3a8;
-  --muted-stone: #817d74;
+  --stone: #c8c0bd;
+  --muted-stone: #a59a98;
   --line: rgba(241, 238, 230, 0.1);
   --line-dark: rgba(13, 13, 12, 0.14);
   --shadow-soft: 0 30px 80px rgba(0, 0, 0, 0.22);
@@ -45,7 +45,7 @@ html {
   background: var(--obsidian);
   color: var(--ivory);
   scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
+
 }
 
 body {
@@ -183,7 +183,7 @@ a {
 
 .tech {
   font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
-  font-size: 10px;
+  font-size: .72rem;
   line-height: 1.45;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -466,120 +466,33 @@ h3,
   }
 }
 
+/* A common field of cut contours links the covers and section transitions. */
 .contour-field {
-  --contour: rgba(255, 49, 49, 0.62);
   position: fixed;
   inset: 0;
-  z-index: 0;
   overflow: hidden;
-  color: var(--contour);
   pointer-events: none;
+  background: #100d0f;
 }
 
-.contour-field[data-tone="red"] {
-  --contour: rgba(250, 248, 242, 0.62);
-}
-
-.contour-field[data-tone="ivory"] {
-  --contour: rgba(255, 49, 49, 0.72);
-}
-
-.contour-field::after {
-  content: "";
+.field-drift, .field-echo {
   position: absolute;
-  inset: -20%;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
-  mix-blend-mode: overlay;
-  animation: grain-shift 0.85s steps(2) infinite;
+  width: min(94rem, 125vw);
+  aspect-ratio: 96 / 70;
+  right: -40%;
+  top: -18%;
+  background: url("/brand/wave-field.svg") center / contain no-repeat;
+  opacity: .7;
 }
-
-.contour-waves-wrap {
-  position: absolute;
-  inset: -14% -6%;
+.field-drift { animation: field-drift 17s ease-in-out infinite alternate; }
+.field-echo { animation: field-echo 1.15s ease-out both; }
+@keyframes field-drift {
+  from { transform: rotate(-12deg) scale(1); }
+  to { transform: translate(-2%, 3%) rotate(5deg) scale(1.09); }
 }
-
-.contour-waves {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--contour);
-  stroke-width: 1.15;
-  opacity: 0.55;
-  animation: contour-wave 22s linear infinite;
-}
-
-.contour-globe {
-  position: absolute;
-  width: min(92vw, 920px);
-  aspect-ratio: 1;
-  color: var(--contour);
-}
-
-.contour-globe-a {
-  top: -16vh;
-  right: -16vw;
-}
-
-.contour-globe-b {
-  bottom: -28vh;
-  left: -30vw;
-  width: min(78vw, 760px);
-  opacity: 0.7;
-}
-
-.contour-shock {
-  position: absolute;
-  top: 8%;
-  right: -6vw;
-  width: min(92vw, 920px);
-  fill: none;
-  stroke: var(--contour);
-  stroke-width: 1.5;
-  transform-origin: center;
-  animation: contour-shock 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.card-globe {
-  pointer-events: none;
-  position: absolute;
-  top: 46%;
-  right: -6%;
-  z-index: 0;
-  width: min(86%, 860px);
-  aspect-ratio: 1;
-  color: rgba(255, 49, 49, 0.55);
-  transform: translateY(-50%);
-}
-
-.card-globe.is-left {
-  right: auto;
-  left: -20%;
-}
-
-.story-chapter.tone-red .card-globe {
-  color: rgba(13, 13, 12, 0.4);
-}
-
-.spin,
-.spin-slow {
-  width: 100%;
-  height: 100%;
-  transform-origin: center;
-}
-
-.spin {
-  animation: contour-spin 86s linear infinite;
-}
-
-.spin-slow {
-  animation-duration: 124s;
-  animation-direction: reverse;
-}
-
-.spin-reverse {
-  transform-origin: 400px 400px;
-  animation: contour-spin 52s linear infinite reverse;
+@keyframes field-echo {
+  from { transform: scale(.85); opacity: .7; }
+  to { transform: scale(1.18); opacity: 0; }
 }
 
 .story-chapter {
@@ -845,32 +758,6 @@ h3,
   pointer-events: auto;
 }
 
-@keyframes contour-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes contour-wave {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-6%);
-  }
-}
-
-@keyframes contour-shock {
-  from {
-    transform: scale(0.15);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
 @keyframes story-fill {
   from {
     transform: scaleX(0);
@@ -888,15 +775,6 @@ h3,
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes grain-shift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-2%, -3%, 0);
   }
 }
 
@@ -919,7 +797,7 @@ model-viewer {
 
 @media (min-width: 768px) {
   .shell {
-    width: min(100% - 5rem, 1520px);
+    width: min(100% - 7vw, 1440px);
   }
 }
 
@@ -940,12 +818,8 @@ model-viewer {
     transform: none;
   }
 
-  .spin,
-  .spin-slow,
-  .spin-reverse,
-  .contour-waves,
-  .contour-shock,
-  .contour-field::after,
+  .field-drift,
+  .field-echo,
   .page-sheet,
   .story-rail-bars button.is-on::after {
     animation: none;

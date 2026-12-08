@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useActiveStep } from "@/components/useActiveStep";
 import { useI18n } from "@/components/I18nProvider";
 import { LineReveal } from "@/components/StoryType";
 
@@ -23,9 +24,16 @@ export function ProjectRun() {
   const { t } = useI18n();
   const steps = t.run;
   const reduce = useReducedMotion() === true;
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash !== "#process") return;
+    const frame = requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const listRef = useRef<HTMLOListElement>(null);
   const stepsRef = useRef<(HTMLLIElement | null)[]>([]);
-  const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({
     target: listRef,
     offset: ["start 75%", "end 70%"],
@@ -34,16 +42,7 @@ export function ProjectRun() {
   const driver = reduce ? scrollYProgress : smooth;
   const scaleY = useTransform(driver, [0, 1], [0, 1]);
 
-  const syncActive = (value: number) => {
-    const next = Math.min(steps.length - 1, Math.max(0, Math.round(value * (steps.length - 1))));
-    setActive((current) => (current === next ? current : next));
-  };
-
-  useMotionValueEvent(driver, "change", syncActive);
-
-  useEffect(() => {
-    syncActive(driver.get());
-  }, [driver]);
+  const active = useActiveStep(driver, steps.length);
 
   const focusStep = (index: number) => {
     stepsRef.current[index]?.scrollIntoView({
@@ -53,17 +52,15 @@ export function ProjectRun() {
   };
 
   return (
-    <section id="process" className="story-chapter surface-dark scroll-mt-24 py-20 md:py-28">
+    <section ref={sectionRef} id="process" className="story-chapter surface-dark scroll-mt-24 py-20 md:py-28">
       <div className="shell lg:grid lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <p className="tech mb-4 text-red">{t.home.runIndex}</p>
             <LineReveal
               as="h2"
               text={t.home.runTitle}
               className="run-round max-w-[12ch] text-[2.8rem] leading-[1.02] md:text-6xl"
             />
-            <p className="mt-4 max-w-xs text-[15px] leading-7 text-mist">{t.home.runLede}</p>
             <div className="mt-7 flex max-w-xs gap-1.5" aria-hidden>
               {steps.map((step, index) => (
                 <span
@@ -170,10 +167,6 @@ export function ProjectRun() {
                           {step.title}
                         </h3>
                         <p className="mt-3 text-[15px] leading-7 text-mist">{step.line}</p>
-                        <p className="mt-3 text-[15px] leading-7 text-paper">
-                          <span className="text-red">{t.youGet}</span>
-                          {step.out}
-                        </p>
                       </div>
                       <span
                         className={`run-round shrink-0 text-5xl leading-none transition-colors duration-1000 ease-[cubic-bezier(0.45,0.05,0.2,1)] md:text-6xl ${

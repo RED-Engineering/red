@@ -69,7 +69,7 @@ export function ProductCard({
             <div className="flip-face flip-back" aria-hidden={!flipped} inert={!flipped}>
               <p className="font-display text-5xl leading-none tracking-[-0.04em]">{price}</p>
               <h3 className="mt-4 text-3xl leading-none tracking-[-0.03em]">{product.title}</h3>
-              {product.short ? <p className="mt-3 max-w-sm text-[15px] leading-6">{product.short}</p> : null}
+              {product.short && product.short.trim() !== product.title.trim() ? <p className="mt-3 max-w-sm text-[15px] leading-6">{product.short}</p> : null}
               <p className="mt-4 font-mono text-[11px] tracking-[0.12em]">
                 {[product.material, product.process].filter(Boolean).join(" · ")}
               </p>

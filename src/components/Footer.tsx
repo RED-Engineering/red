@@ -20,7 +20,7 @@ export async function Footer() {
     { href: "/legal/returns", label: t.footer.returns },
   ];
   return (
-    <footer className="relative z-10 mt-auto border-t border-paper/10 bg-ink/90">
+    <footer className="studio-footer relative z-10 mt-auto border-t border-paper/10 bg-ink/90">
       <div className="shell grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-6">
           <div className="flex items-center gap-5">
@@ -42,7 +42,6 @@ export async function Footer() {
               {t.footer.start}
             </Link>
           )}
-          <p className="mt-3 max-w-sm text-sm leading-6 text-mist">{t.footer.blurb}</p>
           <SocialLinks className="mt-8" />
         </div>
 
@@ -76,7 +75,6 @@ export async function Footer() {
       <div className="border-t border-paper/10">
         <div className="shell flex flex-col gap-3 py-5 font-mono text-[9px] tracking-[0.14em] text-mute md:flex-row md:items-center md:justify-between">
           <p>© 2026 RED</p>
-          <p>{t.footer.line}</p>
         </div>
       </div>
     </footer>

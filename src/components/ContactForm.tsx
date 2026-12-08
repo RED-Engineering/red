@@ -136,7 +136,6 @@ export function ContactForm() {
             transition={{ duration: reduce ? 0 : 0.7, ease }}
             className="sheet overflow-hidden px-6 py-8 md:px-8"
           >
-            <p className="tech text-red">{t.form.intake}</p>
             <h2 className="run-round mt-3 text-4xl">{t.form.received}</h2>
             <p className="mt-6 font-mono text-[13px] tracking-[0.16em] text-paper">{reference}</p>
           </motion.section>
@@ -156,12 +155,11 @@ export function ContactForm() {
             </div>
 
             <div className="border-b border-paper/12 px-5 py-5 sm:px-6">
-              <p className="tech text-red">{t.form.intake}</p>
               <h2 className="run-round mt-2 text-[2rem] leading-none">{t.form.brief}</h2>
             </div>
 
             <div className="px-5 sm:px-6">
-              <Block index="01" label={t.form.client}>
+              <Block label={t.form.client}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t.form.name}>
                     <input name="name" required autoComplete="name" className={fieldClass} />
@@ -172,8 +170,19 @@ export function ContactForm() {
                 </div>
               </Block>
 
-              <Block index="02" label={t.form.project}>
-                <p className="mb-3 text-[15px] leading-6 text-mist">{t.form.optional}</p>
+              <Block label={t.form.job}>
+                <Field label={t.form.mustDo}>
+                  <textarea
+                    name="description"
+                    required
+                    minLength={4}
+                    rows={6}
+                    className="intake-pad min-h-48 w-full resize-y rounded-[2px] border border-paper/22 outline-none focus:border-red"
+                  />
+                </Field>
+              </Block>
+
+              <Block label={t.form.project}>
                 <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.form.projectType}>
                   {projectTypes.map((item) => {
                     const selected = type === item.id;
@@ -222,7 +231,7 @@ export function ContactForm() {
                 </AnimatePresence>
               </Block>
 
-              <Block index="03" label={t.form.build}>
+              <Block label={t.form.build}>
                 <p className="tech">{t.form.material}</p>
                 <div className="intake-picks mt-2">
                   {materialIds.map((item) => {
@@ -283,19 +292,7 @@ export function ContactForm() {
                 </div>
               </Block>
 
-              <Block index="04" label={t.form.job}>
-                <Field label={t.form.mustDo}>
-                  <textarea
-                    name="description"
-                    required
-                    minLength={4}
-                    rows={6}
-                    className="intake-pad min-h-48 w-full resize-y rounded-[2px] border border-paper/22 outline-none focus:border-red"
-                  />
-                </Field>
-              </Block>
-
-              <Block index="05" label={t.form.files}>
+              <Block label={t.form.files}>
                 <label className="flex cursor-pointer items-center justify-between gap-4 rounded-[2px] border border-dashed border-paper/30 px-4 py-3.5 transition-colors duration-500 hover:border-red">
                   <span>
                     <span className="tech text-paper">{t.form.addFiles}</span>
@@ -366,11 +363,10 @@ export function ContactForm() {
   );
 }
 
-function Block({ index, label, children }: { index: string; label: string; children: React.ReactNode }) {
+function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-paper/12 py-5 last:border-b-0">
       <div className="mb-3 flex items-baseline gap-3">
-        <span className="font-mono text-[11px] tracking-[0.14em] text-red">{index}</span>
         <p className="tech text-paper">{label}</p>
       </div>
       {children}

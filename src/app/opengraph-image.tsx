@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "RED — piese mecanice pentru orice proces de fabricație.";
+export const alt = "RED — Engineering that feels human.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,17 +20,16 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ color: "#FF3131", fontSize: 18, letterSpacing: 6 }}>ORICE PROCES / MECANIC</span>
-          <span style={{ color: "#817D74", fontSize: 18, letterSpacing: 6 }}>RED / 2026</span>
+          <span style={{ color: "#FF3131", fontSize: 18, letterSpacing: 6 }}>DESIGN · ENGINEERING · MANUFACTURING</span>
+          <span style={{ color: "#817D74", fontSize: 18, letterSpacing: 6 }}>RED</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ color: "#817D74", fontSize: 22, letterSpacing: 1, marginBottom: 18 }}>
-            Piese mecanice pentru tablă, prelucrare, sudură și procesul de care piesa are nevoie.
+            RED
           </span>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 68, letterSpacing: -2, lineHeight: 0.9 }}>
-            <span>INGINERIE</span>
-            <span>CARE SE SIMTE</span>
-            <span>UMANĂ.</span>
+            <span>ENGINEERING</span>
+            <span>THAT FEELS HUMAN</span>
           </div>
         </div>
       </div>

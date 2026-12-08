@@ -1,153 +1,118 @@
 "use client";
 
+import { useId, type ReactNode } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import type { DrawingId } from "@/content/types";
 
-type Props = {
-  id: DrawingId;
-  className?: string;
-  explode?: boolean;
-  light?: boolean;
-};
+type Point = [number, number, number];
+type Details = { top?: ReactNode; front?: ReactNode; right?: ReactNode };
 
-const stroke = "#F4F4F2";
-const dim = "#7A7A7A";
-const accent = "#FF3131";
-
-function Control({ explode = false }: { explode?: boolean }) {
-  const lift = explode ? 28 : 0;
-  return (
-    <g>
-      <g opacity={0.9} transform={`translate(0 ${-lift})`}>
-        <rect x="210" y="150" width="380" height="168" rx="2" fill="#161616" stroke={stroke} strokeWidth="1.2" />
-        <rect x="232" y="172" width="336" height="92" fill="#0F0F0F" stroke={stroke} strokeWidth="0.8" />
-        <circle cx="290" cy="218" r="28" fill="none" stroke={stroke} strokeWidth="1.4" />
-        <circle cx="290" cy="218" r="8" fill={accent} />
-        <rect x="360" y="200" width="180" height="36" fill="none" stroke={stroke} strokeWidth="1.2" />
-        <rect x="372" y="210" width="48" height="16" fill={stroke} opacity="0.85" />
-        <path d="M210 318 L248 348 H552 L590 318" fill="#121212" stroke={stroke} strokeWidth="1" />
-      </g>
-      <g transform={`translate(0 ${lift * 0.4})`}>
-        <path d="M250 348 L268 430 H360 L342 348" fill="#141414" stroke={stroke} strokeWidth="1" />
-        <path d="M440 348 L458 430 H550 L532 348" fill="#141414" stroke={stroke} strokeWidth="1" />
-        <circle cx="314" cy="390" r="6" fill="none" stroke={accent} strokeWidth="1" />
-        <circle cx="496" cy="390" r="6" fill="none" stroke={accent} strokeWidth="1" />
-      </g>
-      <g stroke={dim} strokeWidth="0.8" fill="none">
-        <path d="M210 128 H590" />
-        <path d="M210 122 V134" />
-        <path d="M590 122 V134" />
-      </g>
-      <text x="400" y="118" textAnchor="middle" fill={dim} fontSize="11" fontFamily="ui-monospace, monospace">
-        148 mm
-      </text>
-      <g stroke={dim} strokeWidth="0.8" fill="none">
-        <path d="M186 150 V318" />
-        <path d="M180 150 H192" />
-        <path d="M180 318 H192" />
-      </g>
-      <text
-        x="168"
-        y="240"
-        fill={dim}
-        fontSize="11"
-        fontFamily="ui-monospace, monospace"
-        transform="rotate(-90 168 240)"
-      >
-        72 mm
-      </text>
-    </g>
-  );
+function xy([x, y, z]: Point) {
+  return [253 + x * 1.03 - y * .74, 194 + x * .34 + y * .48 - z];
 }
 
-function Mount() {
-  return (
-    <g>
-      <rect x="140" y="300" width="220" height="16" fill="#1A1A1A" stroke={stroke} strokeWidth="1" />
-      <path d="M168 300 V214 H214 V300" fill="#141414" stroke={stroke} strokeWidth="1.1" />
-      <rect x="176" y="318" width="56" height="70" fill="#121212" stroke={stroke} strokeWidth="1" />
-      <circle cx="204" cy="370" r="8" fill="none" stroke={accent} strokeWidth="1.2" />
-      <path d="M214 230 H430" stroke={stroke} strokeWidth="8" strokeLinecap="square" />
-      <circle cx="430" cy="230" r="16" fill="none" stroke={stroke} strokeWidth="1.4" />
-      <path d="M430 246 V340" stroke={stroke} strokeWidth="6" />
-      <rect x="404" y="340" width="52" height="36" fill="#161616" stroke={stroke} strokeWidth="1" />
-      <g stroke={dim} strokeWidth="0.8" fill="none">
-        <path d="M214 196 H430" />
-        <path d="M214 190 V202" />
-        <path d="M430 190 V202" />
-      </g>
-      <text x="322" y="186" textAnchor="middle" fill={dim} fontSize="11" fontFamily="ui-monospace, monospace">
-        420 mm
-      </text>
+function plane(origin: Point, u: Point, v: Point) {
+  const [x, y] = xy(origin);
+  const a = xy(origin.map((n, i) => n + u[i]) as Point);
+  const b = xy(origin.map((n, i) => n + v[i]) as Point);
+  return `matrix(${a[0]-x} ${a[1]-y} ${b[0]-x} ${b[1]-y} ${x} ${y})`;
+}
+
+function Block({ at, size, details = {}, red = false }: { at: Point; size: Point; details?: Details; red?: boolean }) {
+  const [x,y,z] = at;
+  const [w,d,h] = size;
+  const faces = [
+    { transform: plane([x+w,y,z+h], [0,1,0], [0,0,-1]), width: d, height: h, fill: "var(--sk-side)", art: details.right },
+    { transform: plane([x,y+d,z+h], [1,0,0], [0,0,-1]), width: w, height: h, fill: "var(--sk-front)", art: details.front },
+    { transform: plane([x,y,z+h], [1,0,0], [0,1,0]), width: w, height: d, fill: red ? "var(--sk-red)" : "var(--sk-top)", art: details.top },
+  ];
+  return faces.map(({transform,width,height,fill,art}) => <g key={transform} transform={transform}>
+    <rect width={width} height={height} fill={fill} />{art}
+  </g>);
+}
+
+function Bore({x,y,r=5}: {x:number;y:number;r?:number}) {
+  return <g>
+    <circle cx={x} cy={y} r={r} fill="var(--sk-hole)" />
+    <circle cx={x} cy={y} r={r+2} fill="none" strokeWidth=".7" />
+  </g>;
+}
+
+function Centerline({a,b}: {a:Point;b:Point}) {
+  const [x1,y1]=xy(a), [x2,y2]=xy(b);
+  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--sk-accent)" strokeDasharray="7 4 1 4" strokeWidth="1.15" />;
+}
+
+function Enclosure({detail}: {detail:boolean}) {
+  const lid = detail ? 84 : 38;
+  const top = <>
+    {[-1,1].flatMap(i=>[-1,1].map(j=><Bore key={i+":"+j} x={92+i*82} y={54+j*44} r={2.8} />))}
+    {Array.from({length:11},(_,i)=><rect key={i} x={51+i*8} y="32" width="3.1" height="46" rx="1.4" fill="var(--sk-hole)" strokeWidth=".65"/>)}
+  </>;
+  const front=<><rect x="17" y="12" width="60" height="24" rx="2.5" fill="var(--sk-hole)" /><Bore x={140} y={24} r={10}/><Bore x={165} y={24} r={4}/></>;
+  return <>
+    <Block at={[-92,-54,-20]} size={[184,108,52]} details={{front,top:<rect x="7" y="7" width="170" height="94" fill="var(--sk-hole)" />}}/>
+    {detail && [[-84,-46],[84,-46],[-84,46],[84,46]].map(([x,y])=><Centerline key={x+":"+y} a={[x,y,34]} b={[x,y,lid]}/>)}
+    <Block at={[-94,-56,lid-6]} size={[188,112,6]} details={{top}} red/>
+  </>;
+}
+
+function Bracket({detail}: {detail:boolean}) {
+  if(detail) return <g transform="translate(121 68) rotate(-9 115 85)">
+    <path d="M12 0H224V50H234V138H221V192H12V138H0V50H12Z" fill="var(--sk-top)" />
+    <path d="M12 50H224M12 138H221" stroke="var(--sk-accent)" strokeWidth="2" strokeDasharray="7 4"/>
+    {[29,205].map(x=><g key={x}><Bore x={x} y={25}/><Bore x={x} y={165}/></g>)}
+    {[43,119,185].map(x=><rect key={x} x={x-11} y="86" width="22" height="10" rx="5" fill="var(--sk-hole)"/>)}
+  </g>;
+  const holes=<><Bore x={21} y={21}/><Bore x={158} y={21}/></>;
+  return <>
+    <Block at={[-90,-48,-16]} size={[180,5,55]} details={{front:holes}}/>
+    <Block at={[-90,-48,-18]} size={[180,97,5]} details={{top:<>{[31,90,149].map(x=><rect key={x} x={x-12} y="42" width="24" height="11" rx="5.5" fill="var(--sk-hole)" />)}</>}}/>
+    <Block at={[-90,44,-18]} size={[180,5,43]} details={{front:holes}} red/>
+  </>;
+}
+
+function Hinge({detail}: {detail:boolean}) {
+  const angle=detail ? Math.PI/2.9 : .13;
+  const width=83;
+  const wing=plane([5,-51,0],[Math.cos(angle),0,Math.sin(angle)],[0,1,0]);
+  const knuckles=[-48,-17,14];
+  return <>
+    <Block at={[-width,-51,-7]} size={[width,102,7]} details={{top:<><Bore x={21} y={25}/><Bore x={21} y={78}/></>}}/>
+    <g transform={wing}>
+      <rect x="0" y="0" width={width} height="102" fill="var(--sk-red)"/>
+      <Bore x={60} y={25}/><Bore x={60} y={78}/>
     </g>
-  );
+    {knuckles.map((y,i)=>{
+      const [x1,y1]=xy([0,y,3]),[x2,y2]=xy([0,y+29,3]);
+      return <g key={y}><path d={`M${x1} ${y1-8}L${x2} ${y2-8}Q${x2-10} ${y2} ${x2} ${y2+8}L${x1} ${y1+8}Q${x1+10} ${y1} ${x1} ${y1-8}Z`} fill={i===1?"var(--sk-red)":"var(--sk-top)"} /><ellipse cx={x2} cy={y2} rx="6" ry="8" fill="var(--sk-side)"/></g>;
+    })}
+    <Centerline a={[0,-83,3]} b={[0,95,3]}/>
+  </>;
 }
 
 function Fixture() {
-  return (
-    <g>
-      <rect x="180" y="140" width="440" height="280" fill="#141414" stroke={stroke} strokeWidth="1.2" />
-      {[0, 1, 2, 3, 4, 5].map((x) =>
-        [0, 1, 2, 3].map((y) => (
-          <circle
-            key={`${x}-${y}`}
-            cx={220 + x * 64}
-            cy={180 + y * 60}
-            r="4"
-            fill="none"
-            stroke={x === 0 && y === 0 ? accent : dim}
-            strokeWidth="0.9"
-          />
-        )),
-      )}
-      <rect x="470" y="168" width="96" height="28" fill="#1A1A1A" stroke={stroke} strokeWidth="1" />
-      <rect x="470" y="348" width="96" height="28" fill="#1A1A1A" stroke={stroke} strokeWidth="1" />
-      <g stroke={dim} strokeWidth="0.8" fill="none">
-        <path d="M180 436 H620" />
-        <path d="M180 430 V442" />
-        <path d="M620 430 V442" />
-      </g>
-      <text x="400" y="458" textAnchor="middle" fill={dim} fontSize="11" fontFamily="ui-monospace, monospace">
-        200 mm
-      </text>
-    </g>
-  );
+  return <>
+    <Block at={[-92,-52,-18]} size={[184,104,17]} details={{top:<>{Array.from({length:6},(_,x)=>Array.from({length:4},(_,y)=><Bore key={x+":"+y} x={17+x*30} y={16+y*24} r={3.5}/>))}</>}}/>
+    <Block at={[-75,-41,0]} size={[134,12,16]} red/>
+    <Block at={[-75,0,0]} size={[15,40,18]} />
+  </>;
 }
 
-function Hinge() {
-  return (
-    <g>
-      <path d="M220 250 H370 V310 H220 Z" fill="#151515" stroke={stroke} strokeWidth="1.2" />
-      <path d="M430 250 H580 V310 H430 Z" fill="#151515" stroke={stroke} strokeWidth="1.2" />
-      <rect x="350" y="228" width="100" height="104" rx="2" fill="#101010" stroke={stroke} strokeWidth="1.2" />
-      <circle cx="400" cy="280" r="22" fill="none" stroke={stroke} strokeWidth="1.4" />
-      <circle cx="400" cy="280" r="8" fill="none" stroke={accent} strokeWidth="1.3" />
-      <g stroke={dim} strokeWidth="0.8" fill="none">
-        <path d="M400 190 V228" />
-        <path d="M392 198 H408" />
-      </g>
-      <text x="414" y="204" fill={dim} fontSize="11" fontFamily="ui-monospace, monospace">
-        Ø 6
-      </text>
-      <path d="M370 280 H430" stroke={accent} strokeWidth="0.7" strokeDasharray="3 4" />
+export function TechnicalDrawing({id, className="", explode=false, light=false}: {id:DrawingId;className?:string;explode?:boolean;light?:boolean}) {
+  const { t }=useI18n();
+  const grid=useId();
+  const plate={control:0,mount:1,hinge:2,fixture:3}[id];
+  const title=t.work.drawingNames[plate];
+  return <svg viewBox="0 0 500 320" className={`technical-plate ${light ? "plate-paper" : ""} ${className}`} role="img" aria-label={title}>
+    <defs><pattern id={grid} width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="var(--sk-grid)"/></pattern></defs>
+    <rect width="500" height="320" fill={`url(#${grid})`}/>
+    <g stroke="var(--sk-grid)" fill="none" strokeWidth=".8"><path d="M21 39V22H38M462 22H479V39M21 281V298H38M462 298H479V281" /></g>
+    <g fill="none" stroke="var(--sk-line)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" className="sketch-object">
+      {id==="control" && <Enclosure detail={explode}/>}
+      {id==="mount" && <Bracket detail={explode}/>}
+      {id==="hinge" && <Hinge detail={explode}/>}
+      {id==="fixture" && <Fixture/>}
     </g>
-  );
-}
-
-export function TechnicalDrawing({ id, className, explode }: Props) {
-  const { locale } = useI18n();
-  return (
-    <svg
-      viewBox="0 0 800 520"
-      className={className}
-      role="img"
-      aria-label={`${locale === "ro" ? "Desen tehnic" : "Technical drawing"}: ${id}`}
-    >
-      <rect width="800" height="520" fill="#0B0B0B" />
-      {id === "control" && <Control explode={explode} />}
-      {id === "mount" && <Mount />}
-      {id === "fixture" && <Fixture />}
-      {id === "hinge" && <Hinge />}
-    </svg>
-  );
+  </svg>;
 }

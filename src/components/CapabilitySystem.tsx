@@ -6,7 +6,7 @@ import { DrawingSheet } from "@/components/DrawingSheet";
 import { useI18n } from "@/components/I18nProvider";
 import type { DrawingId } from "@/content/types";
 
-const drawings: DrawingId[] = ["mount", "control", "hinge", "fixture", "mount", "control"];
+const drawings: DrawingId[] = ["mount", "control", "hinge", "fixture", "mount"];
 
 export function CapabilitySystem() {
   const { locale, t } = useI18n();
@@ -36,9 +36,6 @@ export function CapabilitySystem() {
                 <span className="block font-display text-xl font-semibold tracking-[0.025em] md:text-2xl">
                   {capability.title}
                 </span>
-                <span className="mt-1 block font-sans text-[15px] leading-6 font-medium tracking-normal text-mist normal-case">
-                  {capability.hint}
-                </span>
               </span>
               <span
                 aria-hidden
@@ -60,17 +57,11 @@ export function CapabilitySystem() {
         >
           <DrawingSheet
             drawing={selected.drawing}
-            code={`CAP-${selected.n}`}
-            revision={t.work.current}
-            fig={`${locale === "ro" ? "SISTEM" : "SYSTEM"} / ${selected.n}`}
+            fig={locale === "ro" ? "Studiu" : "Study"}
             caption={selected.caption}
             tall
           />
           <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{selected.description}</p>
-          <p className="mt-4 max-w-lg text-[15px] leading-7 text-paper">
-            <span className="text-red">{t.receive}</span>
-            {selected.receive}
-          </p>
         </motion.div>
       </div>
     </div>

@@ -1,68 +1,205 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { DrawingSheet } from "@/components/DrawingSheet";
+import { Suspense } from "react";
 import { ProjectGrid } from "@/components/ProjectCard";
-import { RedButton } from "@/components/RedButton";
+import { RackViewer } from "@/components/RackViewer";
+import { WorkArchive } from "@/components/WorkArchive";
+import { WorkContents } from "@/components/WorkContents";
+import { ChapterRoad, RoadRibbon } from "@/components/WorkRoad";
+import { WorkImage } from "@/components/WorkImage";
+import { WorkSketches } from "@/components/WorkSketches";
 import { projects } from "@/content/projects";
-import { getDict } from "@/i18n/server";
+import { journeyStops, portfolio as copy } from "@/content/work-portfolio";
+import type { Locale } from "@/i18n/messages";
+import { getDict, getLocale } from "@/i18n/server";
+import { getProduct } from "@/lib/catalog";
+import styles from "./portfolio.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getDict();
-  return { title: t.work.title, description: t.work.meta };
+  const locale = await getLocale();
+  return {
+    title: copy.title[locale],
+    description: copy.intro[locale],
+    alternates: { canonical: "/work" },
+  };
 }
 
-const drawings = ["control", "mount", "hinge"] as const;
+async function RackProductLink({ locale }: { locale: Locale }) {
+  const rack = await getProduct("digital-product");
+  if (rack?.shopifyProductId !== "gid://shopify/Product/12326350160136") return null;
+  if (!rack.options.some((option) => option.available && option.fulfillment === "DIGITAL")) return null;
+
+  return (
+    <Link className={styles.productLink} href={`/products/${rack.handle}`}>
+      {copy.rackProduct[locale]} <span aria-hidden>↗</span>
+    </Link>
+  );
+}
 
 export default async function WorkPage() {
   const { locale, t } = await getDict();
-  const study = locale === "ro" ? "STUDIU" : "STUDY";
-  const studies = drawings.map((drawing, index) => ({
-    drawing,
-    caption: t.work.studies[index].caption,
-    line: t.work.studies[index].line,
-  }));
-
   return (
-    <div className="page-sheet relative min-h-[80vh] overflow-x-hidden">
-      <div className="shell relative pt-32 pb-28">
-        <p className="tech text-red">{t.work.kicker}</p>
-        <h1 className="section-title mt-4 max-w-[16ch]">{t.work.h1}</h1>
-        <p className="mt-6 max-w-lg text-lg leading-8 text-mist">{t.work.lede}</p>
+    <div className={styles.portfolio}>
+      <header className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <p className={styles.overline}>{copy.title[locale]}</p>
+          <h1>{copy.headline[0][locale]}<br /><em>{copy.headline[1][locale]}</em></h1>
+          <p className={styles.intro}>{copy.intro[locale]}</p>
+          <a className={styles.heroLink} href="#steel-hall">
+            {copy.hallLink[locale]} <span aria-hidden>↓</span>
+          </a>
+        </div>
+        <figure className={styles.cover}>
+          <Image
+            src="/work/steel-hall/frame.webp"
+            alt={copy.frameAlt[locale]}
+            fill
+            preload
+            sizes="(max-width: 720px) 100vw, 60vw"
+          />
+          <figcaption>{copy.frameCaption[locale]}</figcaption>
+        </figure>
+        <RoadRibbon />
+      </header>
 
-        {projects.length === 0 ? (
-          <div className="mt-14 max-w-xl border-t border-paper/10 pt-8">
-            <p className="font-display text-4xl tracking-[-0.04em] md:text-5xl">{t.work.emptyTitle}</p>
-            <p className="mt-4 max-w-sm text-lg leading-8 text-mist">{t.work.emptyLede}</p>
-            <div className="mt-8">
-              <RedButton href="/contact">{t.hero.primary}</RedButton>
+      <WorkContents locale={locale} />
+
+      <section id="steel-hall" className={`${styles.chapter} ${styles.hall}`} aria-labelledby="hall-title">
+        <ChapterRoad />
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <div><p className={styles.stage}>{journeyStops[0].stage[locale]}</p>
+            <h2 id="hall-title">{copy.hallTitle[locale]}</h2></div>
+            <p>{copy.hallLead[locale]}</p>
+          </div>
+          <div className={styles.hallGallery}>
+            <figure className={styles.hallPhoto}>
+              <WorkImage
+                locale={locale} caption={copy.claddingTitle[locale]} alt={copy.claddingCaption[locale]}
+                src="/work/steel-hall/cladding.webp" width={1600} height={1204} sizes="(max-width: 720px) 92vw, 61vw"
+              />
+              <figcaption>{copy.claddingTitle[locale]}</figcaption>
+            </figure>
+            <div data-road-dock="" className={styles.hallDrawings}>
+              <figure>
+                <WorkImage
+                  frameModel locale={locale} caption={copy.modelTitle[locale]} alt={copy.modelCaption[locale]}
+                  drawing="model" src="/work/steel-hall/model.webp" width={1250} height={797} sizes="(max-width: 720px) 46vw, 27vw"
+                />
+                <figcaption>{copy.modelTitle[locale]}</figcaption>
+              </figure>
+              <figure>
+                <WorkImage
+                  locale={locale} caption={copy.jointTitle[locale]} alt={copy.jointCaption[locale]}
+                  drawing="connection" src="/work/steel-hall/connection.webp" width={1422} height={587} sizes="(max-width: 720px) 46vw, 27vw"
+                />
+                <figcaption>{copy.jointTitle[locale]}</figcaption>
+              </figure>
             </div>
           </div>
-        ) : (
-          <div className="mt-16">
+        </div>
+      </section>
+
+      <section id="tool-rack" className={`${styles.chapter} ${styles.rack}`} aria-labelledby="rack-title">
+        <ChapterRoad />
+        <div className={`${styles.inner} ${styles.rackLayout}`}>
+          <div className={styles.rackHeading}>
+            <p className={styles.stage}>{journeyStops[1].stage[locale]}</p>
+            <h2 id="rack-title">{copy.rackTitle[locale]}</h2>
+          </div>
+          <div data-road-dock="" className={styles.rackStage}><RackViewer /></div>
+          <div className={styles.rackNote}>
+            <p>{copy.rackLead[locale]}</p>
+            <Suspense fallback={null}><RackProductLink locale={locale} /></Suspense>
+            <figure>
+              <Image src="/work/tool-rack/shelf-detail.webp" alt={copy.rackDetailAlt[locale]} width={531} height={624} sizes="150px" />
+              <figcaption>{copy.rackDetail[locale]}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="custom-tooling" className={`${styles.chapter} ${styles.tooling}`} aria-labelledby="tooling-title">
+        <ChapterRoad />
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <div><p className={styles.stage}>{journeyStops[2].stage[locale]}</p>
+              <h2 id="tooling-title">{copy.toolingTitle[locale]}</h2></div>
+            <p>{copy.toolingLead[locale]}</p>
+          </div>
+          <div data-road-dock="" className={styles.toolingGallery}>
+            <figure>
+              <WorkImage locale={locale} caption={copy.formingTitle[locale]} alt={copy.formingAlt[locale]}
+                drawing="forming-sequence" src="/work/press-tooling/forming-sequence.webp" width={823} height={799} sizes="(max-width: 720px) 90vw, 55vw" />
+              <figcaption>{copy.formingTitle[locale]}</figcaption>
+            </figure>
+            <figure>
+              <WorkImage locale={locale} caption={copy.profileTitle[locale]} alt={copy.profileAlt[locale]}
+                drawing="profile-tool" src="/work/press-tooling/profile-tool.webp" width={293} height={783} sizes="(max-width: 720px) 60vw, 28vw" />
+              <figcaption>{copy.profileTitle[locale]}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="backgauges" className={`${styles.chapter} ${styles.gauges}`} aria-labelledby="gauge-title">
+        <ChapterRoad />
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <div><p className={styles.stage}>{journeyStops[3].stage[locale]}</p>
+              <h2 id="gauge-title">{copy.gaugeTitle[locale]}</h2></div>
+            <p>{copy.gaugeLead[locale]}</p>
+          </div>
+          <div data-road-dock="" className={styles.gaugeGallery}>
+            <figure>
+              <WorkImage locale={locale} caption={copy.gaugeWide[locale]} alt={copy.gaugeWideAlt[locale]}
+                drawing="backgauge" src="/work/studies/backgauge.webp" width={1165} height={731} sizes="(max-width: 720px) 89vw, 55vw" />
+              <figcaption>{copy.gaugeWide[locale]}</figcaption>
+            </figure>
+            <figure>
+              <WorkImage locale={locale} caption={copy.gaugeDetail[locale]} alt={copy.gaugeDetailAlt[locale]}
+                drawing="backgauge-detail" src="/work/studies/backgauge-detail.webp" width={620} height={509} sizes="(max-width: 720px) 62vw, 30vw" />
+              <figcaption>{copy.gaugeDetail[locale]}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="cad-archive" data-road-end="" className={styles.archive} aria-labelledby="archive-title">
+        <ChapterRoad />
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="archive-title">{copy.archiveTitle[locale]}</h2>
+            <p>{copy.archiveIntro[locale]}</p>
+          </div>
+          <WorkArchive locale={locale} />
+          <details id="design-examples" className={styles.sketches}>
+            <summary>{copy.sketchesTitle[locale]}<span aria-hidden="true">+</span></summary>
+            <p>{copy.sketchesIntro[locale]}</p>
+            <WorkSketches />
+          </details>
+        </div>
+      </section>
+
+      {projects.length > 0 && (
+        <section className={styles.otherWork}>
+          <div className={styles.inner}>
+            <h2>{t.home.workTitle}</h2>
             <ProjectGrid projects={projects} />
           </div>
-        )}
-
-        <section className="mt-20">
-          <h2 className="section-title max-w-[14ch]">{t.work.kindTitle}</h2>
-          <p className="mt-4 max-w-xl text-lg leading-8 text-mist">{t.work.kindLede}</p>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {studies.map((item) => (
-              <figure key={item.caption}>
-                <DrawingSheet drawing={item.drawing} fig={study} caption={item.caption} />
-                <figcaption className="mt-4 text-[15px] leading-7 text-mist">{item.line}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="mt-10 max-w-xl text-[15px] leading-7 text-mist">
-            {t.work.shop}{" "}
-            <Link href="/products" className="text-paper underline decoration-red/70 underline-offset-4 hover:text-red">
-              {t.work.shopLink}
-            </Link>
-            {t.work.shopTail}
-          </p>
         </section>
-      </div>
+      )}
+
+      <section className={styles.contact}>
+        <div className={styles.inner}>
+          <div>
+            <h2>{copy.contactTitle[locale]}</h2>
+            <p>{copy.contactIntro[locale]}</p>
+          </div>
+          <Link href="/contact">{copy.contactLink[locale]} <span aria-hidden>↗</span></Link>
+        </div>
+      </section>
     </div>
   );
 }

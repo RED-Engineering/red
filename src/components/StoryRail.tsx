@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { useStoryMotion, type StoryTone } from "@/components/StoryMotion";
 
-const ids = ["intro", "bring", "process", "engage", "shop", "questions", "close"] as const;
-const tones: StoryTone[] = ["ink", "red", "ink", "ink", "ivory", "ink", "red"];
+const ids = ["intro", "work", "bring", "process", "engage", "shop", "questions", "close"] as const;
+const tones: StoryTone[] = ["ink", "ink", "red", "ink", "ink", "ivory", "ink", "red"];
 
 const coverEase = [0.76, 0, 0.24, 1] as const;
 
@@ -24,6 +24,7 @@ export function StoryRail() {
   const reduce = useReducedMotion() === true;
   const labels = [
     t.story.intro,
+    t.nav.work,
     t.home.bringTitle,
     t.home.runTitle,
     t.home.hireTitle,
@@ -36,12 +37,13 @@ export function StoryRail() {
   const activeRef = useRef(0);
   const lock = useRef(false);
   const timers = useRef<number[]>([]);
-  activeRef.current = active;
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
 
   useEffect(() => {
-    return () => {
-      timers.current.forEach((timer) => window.clearTimeout(timer));
-    };
+    const pending = timers.current;
+    return () => pending.forEach((timer) => window.clearTimeout(timer));
   }, []);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function StoryRail() {
         const index = ids.indexOf(visible.target.id as (typeof ids)[number]);
         if (index >= 0) setActive(index);
       },
-      { rootMargin: "-20% 0px -45% 0px", threshold: [0.15, 0.4, 0.7] },
+      { rootMargin: "-20% 0px -45% 0px", threshold: 0 },
     );
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
@@ -87,6 +89,7 @@ export function StoryRail() {
       }
       const dir: 1 | -1 = next > current ? 1 : -1;
       lock.current = true;
+      timers.current.length = 0;
       setCover({ key: Date.now(), dir, tone: tones[next] ?? "ink" });
       timers.current.push(
         window.setTimeout(() => {
@@ -106,7 +109,7 @@ export function StoryRail() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, textarea, select")) return;
+      if (target instanceof Element && target.closest("input, textarea, select, button, a, canvas, dialog")) return;
       if (event.key === "ArrowRight") go(activeRef.current + 1);
       if (event.key === "ArrowLeft") go(activeRef.current - 1);
     };
@@ -121,7 +124,7 @@ export function StoryRail() {
     const down = (event: PointerEvent) => {
       if (event.pointerType === "mouse") return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("a, button, input, textarea, select, label")) return;
+      if (target instanceof Element && target.closest("a, button, input, textarea, select, label, canvas, dialog")) return;
       startX = event.clientX;
       startY = event.clientY;
       tracking = true;

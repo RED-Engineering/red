@@ -5,11 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 const spring = { type: "spring" as const, stiffness: 340, damping: 28, mass: 0.62 };
 
-function inView(node: HTMLElement) {
-  const rect = node.getBoundingClientRect();
-  return rect.top < window.innerHeight * 0.9 && rect.bottom > 72;
-}
-
 export function LineReveal({
   as: Tag = "h2",
   text,
@@ -25,25 +20,21 @@ export function LineReveal({
   const ref = useRef<HTMLHeadingElement>(null);
   const [play, setPlay] = useState(immediate || reduce);
   const lines = text.split("\n");
-  let wordIndex = 0;
 
   useEffect(() => {
     if (immediate || reduce) return;
     const node = ref.current;
     if (!node) return;
-    const reveal = () => setPlay(inView(node));
-    reveal();
-    window.addEventListener("scroll", reveal, { passive: true });
-    window.addEventListener("resize", reveal);
-    return () => {
-      window.removeEventListener("scroll", reveal);
-      window.removeEventListener("resize", reveal);
-    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setPlay(true); observer.disconnect(); }
+    }, { rootMargin: "0px 0px -5%" });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [immediate, reduce]);
 
   if (reduce) {
     return (
-      <Tag className={className}>
+      <Tag className={className} aria-label={text.replaceAll("\n", " ")}>
         {lines.map((line, index) => (
           <span key={`${line}-${index}`} className="block">
             {line}
@@ -54,14 +45,14 @@ export function LineReveal({
   }
 
   return (
-    <Tag ref={ref} className={className}>
-      {lines.map((line) => {
+    <Tag ref={ref} className={className} aria-label={text.replaceAll("\n", " ")}>
+      {lines.map((line, lineIndex) => {
         const words = line.split(" ").filter(Boolean);
+        const precedingWords = lines.slice(0, lineIndex).reduce((count, item) => count + item.split(" ").filter(Boolean).length, 0);
         return (
           <span key={line} className="block">
-            {words.map((word) => {
-              const delay = wordIndex * 0.042;
-              wordIndex += 1;
+            {words.map((word, index) => {
+              const delay = (precedingWords + index) * 0.042;
               return (
                 <span key={`${line}-${word}-${delay}`} className="line-clip">
                   <motion.span
@@ -97,7 +88,7 @@ export function RiseIn({
       className={className}
       initial={reduce ? false : { opacity: 0, y: 36, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: false, amount: 0.35 }}
+      viewport={{ once: true, amount: 0.35 }}
       transition={{ ...spring, delay: reduce ? 0 : index * 0.06 }}
     >
       {children}

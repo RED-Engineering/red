@@ -108,7 +108,7 @@ export function ProductInfo({ product }: { product: RedProduct }) {
           <p className="tech text-red">{product.productCode.replace("-", " / ")}</p>
         </div>
         <h1 className="mt-5 text-5xl tracking-[-0.055em] md:text-6xl">{product.title}</h1>
-        {product.short ? (
+        {product.short && product.short.trim() !== product.title.trim() ? (
           <p className="mt-5 max-w-md text-lg leading-8 text-mist">{product.short}</p>
         ) : null}
         {option ? (
@@ -183,15 +183,12 @@ export function ProductInfo({ product }: { product: RedProduct }) {
           ) : isQuote ? (
             <RedButton href="/contact">{t.hero.primary}</RedButton>
           ) : (
-            <>
               <RedButton
                 disabled={!product.available || !option?.available || busy || !option?.shopifyVariantId}
                 onClick={() => void buy()}
               >
                 {busy ? t.shop.opening : t.shop.buy}
               </RedButton>
-              <p className="tech mt-3">{t.shop.checkoutNote}</p>
-            </>
           )}
           {error ? <p className="mt-3 font-mono text-[12px] text-red">{error}</p> : null}
         </div>

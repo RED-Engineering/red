@@ -24,7 +24,7 @@ export function DrawingSheet({
   const light = variant === "light";
   return (
     <figure
-      className={`frame media-lift overflow-hidden ${
+      className={`studio-drawing frame media-lift overflow-hidden ${
         variant === "hero"
           ? "rounded-[8px] border-paper/10 bg-charcoal shadow-[0_50px_110px_rgba(0,0,0,0.48)]"
           : light

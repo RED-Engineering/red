@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 export type StoryTone = "ink" | "red" | "ivory";
 
@@ -16,14 +16,11 @@ const StoryMotionContext = createContext<StoryMotionValue | null>(null);
 
 export function StoryMotionProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [tone, setToneState] = useState<StoryTone>("ink");
+  const [chapterTone, setToneState] = useState<StoryTone>("ink");
+  const tone = pathname === "/" ? chapterTone : "ink";
   const [beat, setBeat] = useState(0);
   const setTone = useCallback((next: StoryTone) => setToneState(next), []);
   const pulse = useCallback(() => setBeat((value) => value + 1), []);
-
-  useEffect(() => {
-    if (pathname !== "/") setToneState("ink");
-  }, [pathname]);
 
   const value = useMemo(
     () => ({ tone, beat, setTone, pulse }),

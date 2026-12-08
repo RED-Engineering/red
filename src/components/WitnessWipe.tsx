@@ -1,35 +1,26 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export function WitnessWipe() {
   const pathname = usePathname();
+  const previous = useRef(pathname);
   const reduce = useReducedMotion();
-  const first = useRef(true);
-  const [on, setOn] = useState(false);
+  const controls = useAnimationControls();
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (reduce) return;
-    setOn(true);
-    const timer = window.setTimeout(() => setOn(false), 780);
-    return () => window.clearTimeout(timer);
-  }, [pathname, reduce]);
+    const changed = pathname !== previous.current;
+    previous.current = pathname;
+    if (!changed || reduce) return;
+    void controls.start({
+      x: ["105%", "0%", "-105%"],
+      transition: { duration: .68, times: [0, .45, 1], ease: [.76, 0, .24, 1] },
+    });
+    return () => controls.stop();
+  }, [pathname, controls, reduce]);
 
-  if (!on) return null;
-
-  return (
-    <motion.div
-      aria-hidden
-      className="story-cover tone-red"
-      initial={{ x: "108%", scale: 0.96 }}
-      animate={{ x: ["108%", "0%", "-108%"], scale: [0.96, 1, 0.98] }}
-      transition={{ duration: 0.74, times: [0, 0.45, 1], ease: [0.76, 0, 0.24, 1] }}
-    />
-  );
+  if (reduce) return null;
+  return <motion.div aria-hidden className="story-cover tone-red" initial={{ x: "-105%" }} animate={controls} />;
 }

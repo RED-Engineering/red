@@ -8,9 +8,7 @@ export async function WaysToWork() {
     <section id="engage" className="story-chapter surface-graphite scroll-mt-24 py-20 md:py-28">
       <div className="shell lg:grid lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
-          <p className="tech mb-4 text-red">{t.home.hireIndex}</p>
           <LineReveal as="h2" className="section-title max-w-[12ch]" text={t.home.hireTitle} />
-          <p className="mt-5 max-w-sm text-lg leading-8 text-mist">{t.home.hireLede}</p>
           <div className="mt-8">
             <RedButton href="/contact">{t.hero.primary}</RedButton>
           </div>
@@ -29,9 +27,6 @@ export async function WaysToWork() {
               </RiseIn>
             </li>
           ))}
-          <li className="py-6">
-            <p className="max-w-xl text-[15px] leading-7 text-paper">{t.waysNote}</p>
-          </li>
         </ol>
       </div>
     </section>
