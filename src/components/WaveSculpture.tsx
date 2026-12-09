@@ -1,33 +1,65 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-const source = "/brand/contours-loop.webm?v=3";
+import { useMotionPreference } from "./useMotionPreference";
+import { createFoldedMark } from "./folded-mark";
 
 export function WaveSculpture() {
-  const film = useRef<HTMLVideoElement>(null);
+  const reduce = useMotionPreference();
+  const ref = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
-    const video = film.current;
-    if (!video) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce) return;
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    const draw = createFoldedMark(ctx);
     let visible = false;
-    function update() {
-      if (!video) return;
-      if (reduce.matches || !visible || document.hidden) { video.pause(); return; }
-      if (video.getAttribute("src") !== source) video.src = source;
-      void video.play().catch(() => {});
+    let frame = 0;
+    let previous = 0;
+    let elapsed = 0;
+
+    function animate(now: number) {
+      if (previous) elapsed += Math.min(now - previous, 64) / 1000;
+      previous = now;
+      draw(elapsed);
+      frame = requestAnimationFrame(animate);
     }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
-    observer.observe(video);
-    reduce.addEventListener("change", update);
-    document.addEventListener("visibilitychange",update);
+
+    function updatePlayback() {
+      if (visible && !document.hidden) {
+        if (!frame) frame = requestAnimationFrame(animate);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = 0;
+      }
+    }
+
+    const size = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!width || !height) return;
+      const ratio = Math.min(Math.max(1.5, window.devicePixelRatio), 2, 1440 / width);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      draw(elapsed);
+      canvas.dataset.painted = "true";
+    });
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    });
+    size.observe(canvas);
+    visibility.observe(canvas);
+    document.addEventListener("visibilitychange", updatePlayback);
     return () => {
-      observer.disconnect();
-      reduce.removeEventListener("change",update);
-      document.removeEventListener("visibilitychange",update);
-      video.pause();
+      size.disconnect();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", updatePlayback);
+      cancelAnimationFrame(frame);
     };
-  }, []);
-  return <video ref={film} className="contour-film" poster="/brand/contours-still.webp?v=3"
-    width="808" height="650" playsInline muted loop preload="none" aria-hidden="true" tabIndex={-1}/>;
+  }, [reduce]);
+
+  return <canvas ref={ref} className="folded-mark" width={820} height={660} aria-hidden="true" />;
 }

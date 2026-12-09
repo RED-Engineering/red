@@ -28,7 +28,6 @@ export async function Hero() {
         </div>
 
         <div className="hero-stage" aria-hidden="true">
-          <div className="wave-orbit" />
           <div className="hero-object"><WaveSculpture /></div>
         </div>
       </div>

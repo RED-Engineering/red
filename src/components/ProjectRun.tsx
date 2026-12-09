@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useMotionPreference } from "./useMotionPreference";
 import { useActiveStep } from "@/components/useActiveStep";
 import { useI18n } from "@/components/I18nProvider";
 import { LineReveal } from "@/components/StoryType";
@@ -23,7 +24,7 @@ function CornerMarks() {
 export function ProjectRun() {
   const { t } = useI18n();
   const steps = t.run;
-  const reduce = useReducedMotion() === true;
+  const reduce = useMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.location.hash !== "#process") return;

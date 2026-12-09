@@ -169,20 +169,12 @@
 .hero-stage { position: relative; display: grid; place-items: center; min-width: 0; aspect-ratio: 1.18; }
 .hero-object {
   position: absolute;
-  inset: -5% -5% 7%;
-  display: grid;
-  place-items: center;
-  animation: object-in .65s cubic-bezier(.16,1,.3,1) both;
+  inset: -2% -7% 0;
+  animation: object-in .58s var(--ease-physical) both;
 }
-.contour-film { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-@keyframes object-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
-.wave-orbit {
-  position: absolute;
-  inset: -4% -13% 2%;
-  background: url("/brand/wave-field.svg") center / contain no-repeat;
-  opacity: .16;
-  transform: rotate(-15deg);
-}
+.folded-mark { display: block; width: 100%; height: 100%; pointer-events: none; }
+.folded-mark:not([data-painted]) { background: url("/brand/folded-mark.webp") center / contain no-repeat; }
+@keyframes object-in { from { transform: translateY(8px) scale(.98); } }
 .process-band { position: relative; background: #151213; border-block: 1px solid #ffffff24; }
 .process-index { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 2.7vw, 3.2rem); row-gap: .35rem; padding-block: 1.15rem .3rem; }
 .process-entry { color: #e8dcd9; }
@@ -312,7 +304,6 @@
   .hero-actions { margin-top: 1.15rem; gap: .45rem; }
   .hero-actions a { padding-inline: 1rem; font-size: .79rem; gap: .75rem; }
   .hero-stage { justify-self: center; width: min(100%, 28rem); margin-top: .5rem; aspect-ratio: 1.45; }
-  .hero-object { inset: -4% -3% 12%; }
   .page-sheet::before { --wave-size: 115vw auto; --wave-position: 54vw 1rem; --wave-opacity: .13; }
   .story-chapter::before { --wave-size: 130vw auto; }
   .studio-legal .glass-media { padding: 1.45rem; }
@@ -325,7 +316,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .chapter-art path, .trading-card:where(:hover,:focus-within) .frame::after { animation: none; }
-  .wave-orbit, .signal-bars i, .hero-object, .page-sheet { animation: none; }
+  .signal-bars i, .hero-object, .page-sheet { animation: none; }
   .trading-card:hover { transform: none; }
 }
 
@@ -333,8 +324,6 @@
    isometric rack share a baseline, keeping their very different scales clear. */
 .hero-layout { padding-block: 7.1rem 2.8rem; }
 .hero-kicker { margin-bottom: 1.3rem; }
-.hero-object { inset: -2% -7% 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-.hero-stage .wave-orbit { opacity: .14; }
 .home-work { padding-block: clamp(3.2rem,6.6vw,7.5rem); background: #191416; }
 .home-work::before { content: none; }
 .home-work-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.6rem; }

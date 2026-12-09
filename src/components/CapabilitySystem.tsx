@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useMotionPreference } from "./useMotionPreference";
 import { useState } from "react";
 import { DrawingSheet } from "@/components/DrawingSheet";
 import { useI18n } from "@/components/I18nProvider";
@@ -10,7 +11,7 @@ const drawings: DrawingId[] = ["mount", "control", "hinge", "fixture", "mount"];
 
 export function CapabilitySystem() {
   const { locale, t } = useI18n();
-  const reduce = useReducedMotion() === true;
+  const reduce = useMotionPreference();
   const [active, setActive] = useState(0);
   const capabilities = t.bring.map((item, index) => ({ ...item, drawing: drawings[index] }));
   const selected = capabilities[active];

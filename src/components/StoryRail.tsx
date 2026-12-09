@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useMotionPreference } from "./useMotionPreference";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
 
@@ -9,7 +9,7 @@ const tones = ["ink", "ink", "red", "ink", "ink", "ivory", "ink", "red"];
 
 export function StoryRail() {
   const { t } = useI18n();
-  const reduce = useReducedMotion() === true;
+  const reduce = useMotionPreference();
   const labels = [
     t.story.intro,
     t.nav.work,
